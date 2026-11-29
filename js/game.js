@@ -13,6 +13,13 @@
 
 const PICK_SECONDS = 60;   // her tur seçim süresi
 const PICK_GRACE = 4;      // ağ gecikmesi toleransı (host'un zorunlu seçimi)
+const PACK_PRICE = 20;     // dükkânda 1 paket = 20 altın
+
+/* Element döngüsü: her aile bir sonrakini yener → her vuruşta +1 hasar
+   Su > Ateş > Rüzgar > Toprak > Yıldırım > Su */
+const BEATS = { water: 'fire', fire: 'wind', wind: 'earth', earth: 'lightning', lightning: 'water' };
+const elemBonus = (a, b) => (BEATS[a.fam] === b.fam ? 1 : 0);
+const beatenBy = fam => Object.keys(BEATS).find(k => BEATS[k] === fam);
 
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -22,7 +29,8 @@ function shuffle(a) {
 /* Sıra sıra vuruş: `firstIdx` (0/1) önce vurur. Biri düşene kadar devam eder. */
 function duel(a, b, firstIdx = 0) {
   let hp = [a.hp, b.hp];
-  const atk = [a.atk, b.atk];
+  const bonus = [elemBonus(a, b), elemBonus(b, a)];
+  const atk = [a.atk + bonus[0], b.atk + bonus[1]];
   let turn = firstIdx === 1 ? 1 : 0;
   const first = turn;
   const steps = [];
@@ -37,7 +45,7 @@ function duel(a, b, firstIdx = 0) {
   }
   const winner = hp[0] > 0 ? 0 : 1;
   const gold = [0, 0]; gold[winner] = over;
-  return { steps, winner, first, gold };
+  return { steps, winner, first, gold, bonus };
 }
 
 class Match {
@@ -64,7 +72,8 @@ class Match {
     this.round++;
     this.phase = 'pick';
     for (const p of this.p) { this.draw(p); p.pick = null; p.ready = false; }
-    [0, 1].forEach(i => this.send(i, { t: 'round', round: this.round, hand: this.p[i].hand.slice(), secs: PICK_SECONDS, me: this.pub(i), opp: this.pub(1 - i) }));
+    const firstIdx = (this.coin + this.round - 1) % 2;
+    [0, 1].forEach(i => this.send(i, { t: 'round', round: this.round, hand: this.p[i].hand.slice(), secs: PICK_SECONDS, first: firstIdx === i ? 'me' : 'opp', me: this.pub(i), opp: this.pub(1 - i) }));
     // süre koruması: istemci kendi sayacında otomatik seçer; gelmezse host seçer
     clearTimeout(this.pickTimer);
     const r = this.round;
@@ -104,6 +113,7 @@ class Match {
         first: d.first === i ? 'me' : 'opp',
         result: d.winner === -1 ? 'draw' : d.winner === i ? 'win' : 'lose',
         gain: d.gold[i], oppGain: d.gold[o],
+        bonus: { me: d.bonus[i], opp: d.bonus[o] },
         me: this.pub(i), opp: this.pub(o),
       });
     });

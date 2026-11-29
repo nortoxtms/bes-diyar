@@ -463,6 +463,27 @@ input { font-family: inherit; -webkit-user-select: text; user-select: text; }
 .hr-c { grid-column: 1 / -1; font-size: 16px; color: var(--ink2); }
 .hr-c i { color: var(--red); font-family: var(--marker); }
 
+/* ---------- inisiyatif, element, dükkân ---------- */
+.init-b { margin-top: 6px; font-family: var(--marker); font-weight: 700; font-size: 13px; line-height: 1.1; padding: 1px 6px; border: 2px solid var(--ink); border-radius: var(--sk); white-space: nowrap; rotate: -3deg; }
+.init-b:empty { display: none; }
+.init-b.me { background: var(--hl-green); }
+.init-b.opp { background: var(--hl-pink); }
+.elem-chip { position: absolute; top: 22%; left: 50%; translate: -50% 0; z-index: 6; display: flex; align-items: center; gap: 3px; padding: 1px 8px; font-family: var(--marker); font-weight: 700; font-size: 17px; background: var(--hl); border: 2.5px solid var(--ink); border-radius: var(--sk); animation: popIn .35s cubic-bezier(.2, 1.6, .5, 1); }
+.elem-chip .gi path { fill: var(--ink); stroke: var(--ink); }
+.champ.elem-adv .cardv { filter: drop-shadow(0 0 10px rgba(255, 225, 77, .95)) drop-shadow(2px 3px 0 rgba(29, 26, 34, .25)); }
+.info-elem { display: flex; justify-content: center; gap: 14px; margin-top: 6px; font-family: var(--marker); font-size: 16px; }
+.info-elem .good { color: var(--green); } .info-elem .bad { color: var(--red); }
+.info-elem .gi path { fill: currentColor; stroke: currentColor; }
+.elem-cycle { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; margin-top: 14px; padding: 8px; border: 2px dashed var(--pencil); border-radius: 10px; }
+.elem-cycle.sm { margin-top: 8px; padding: 4px; gap: 2px 4px; }
+.elem-cycle .ec { display: inline-flex; align-items: center; gap: 3px; font-family: var(--marker); font-weight: 700; font-size: 15px; color: var(--ink); }
+.elem-cycle .ec .gi path { fill: var(--fc); stroke: var(--fc); }
+.elem-cycle i { font-style: normal; font-family: var(--marker); font-weight: 700; color: var(--red); font-size: 18px; }
+.elem-cycle.sm .ec { font-size: 13px; }
+.shopbtn { background-color: #fff3a3; }
+.shopbtn .ic { width: 22px; height: 22px; vertical-align: -5px; }
+.shopnote { text-align: center; font-size: 16px; color: var(--ink2); margin-top: -4px; }
+
 /* ---------- eğitim: Koç Stick ---------- */
 .coach-ov { position: absolute; inset: 0; z-index: 45; }
 .coach-ov.pass { pointer-events: none; }
