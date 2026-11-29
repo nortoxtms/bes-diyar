@@ -18,10 +18,10 @@ function cleanCode(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/
 
 function netErrText(e) {
   switch (e && e.type) {
-    case 'peer-unavailable': return 'Oda bulunamadı. Kodu kontrol et ya da arkadaşın odayı yeniden kursun.';
-    case 'network': case 'server-error': case 'socket-error': case 'socket-closed': return 'Bağlantı sunucusuna ulaşılamadı. İnterneti kontrol et.';
-    case 'browser-incompatible': return 'Bu tarayıcı P2P bağlantıyı desteklemiyor.';
-    default: return 'Bağlantı hatası' + (e && e.type ? ` (${e.type})` : '');
+    case 'peer-unavailable': return t('netNoRoom');
+    case 'network': case 'server-error': case 'socket-error': case 'socket-closed': return t('netServer');
+    case 'browser-incompatible': return t('netBrowser');
+    default: return t('netError') + (e && e.type ? ` (${e.type})` : '');
   }
 }
 
@@ -42,7 +42,7 @@ const Net = {
   async host(h) {
     this.close();
     this.role = 'host';
-    if (!(await this.ready())) { h.onError('Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.'); return; }
+    if (!(await this.ready())) { h.onError(t('netNoLib')); return; }
     const attempt = (n) => {
       const code = genCode();
       const p = new Peer(NET_PREFIX + code, { debug: 1 });
@@ -50,7 +50,7 @@ const Net = {
       p.on('open', () => h.onCode(code));
       p.on('connection', (conn) => {
         if (this.conn && this.conn.open) {
-          conn.on('open', () => { conn.send({ t: 'reject', reason: 'Oda dolu.' }); setTimeout(() => conn.close(), 400); });
+          conn.on('open', () => { conn.send({ t: 'reject', code: 'full' }); setTimeout(() => conn.close(), 400); });
           return;
         }
         this.conn = conn;
@@ -68,11 +68,11 @@ const Net = {
   async join(code, h) {
     this.close();
     this.role = 'guest';
-    if (!(await this.ready())) { h.onError('Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.'); return; }
+    if (!(await this.ready())) { h.onError(t('netNoLib')); return; }
     const p = new Peer({ debug: 1 });
     this.peer = p;
     let opened = false;
-    const timer = setTimeout(() => { if (!opened) h.onError('Bağlantı zaman aşımına uğradı. İkiniz de internette misiniz?'); }, 15000);
+    const timer = setTimeout(() => { if (!opened) h.onError(t('netTimeout')); }, 15000);
     p.on('open', () => {
       const conn = p.connect(NET_PREFIX + code, { reliable: true });
       this.conn = conn;

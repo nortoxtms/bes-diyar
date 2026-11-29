@@ -474,8 +474,8 @@ function fitSize(text, max, maxW, k = 0.72) { return Math.min(max, maxW / (text.
 
 function banners(card) {
   const F = FAMILIES[card.fam];
-  const name = trUpper(card.name);
-  const clan = trUpper(card.clan);
+  const name = upperL(cName(card));
+  const clan = upperL(cClan(card));
   const ns = r1(fitSize(name, 19, 168));
   const cs = r1(fitSize(clan, 10.5, 118, 0.84));
   return `
@@ -533,7 +533,7 @@ function frameExtras(card) {
 /* ---------- dış API ---------- */
 function cardSVG(card) {
   const fam = card.fam;
-  return `<svg class="card-svg" viewBox="0 0 250 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${card.name}">
+  return `<svg class="card-svg" viewBox="0 0 250 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${cName(card)}">
   <rect x="1" y="1" width="248" height="348" rx="16" fill="url(#fr-${card.rar})" stroke="${INK}" stroke-width="2"/>
   <rect x="4.5" y="4.5" width="241" height="341" rx="13" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
   <g clip-path="url(#art-clip)">
@@ -557,36 +557,50 @@ function cardBackSVG() {
   let pent = '';
   FAMILY_ORDER.forEach((f, i) => {
     const a = (-90 + i * 72) * Math.PI / 180;
-    const x = 125 + Math.cos(a) * 52, y = 168 + Math.sin(a) * 52;
-    pent += `<circle cx="${r1(x)}" cy="${r1(y)}" r="15" fill="${FAMILIES[f].main}" stroke="${INK}" stroke-width="2.4"/>` + glyph(f, x, y, 0.8, '#fff', INK, 1.2);
+    const x = 125 + Math.cos(a) * 54, y = 166 + Math.sin(a) * 54;
+    pent += `<circle cx="${r1(x)}" cy="${r1(y)}" r="15" fill="${FAMILIES[f].main}" stroke="${INK}" stroke-width="2.6"/>` + glyph(f, x, y, 0.8, '#fff', INK, 1.2);
   });
+  let rules = '';
+  for (let y = 30; y < 345; y += 18) rules += `<line x1="12" y1="${y}" x2="238" y2="${y}" stroke="#7c5a2e" stroke-width=".8" opacity=".25"/>`;
   return `<svg class="card-svg" viewBox="0 0 250 350" xmlns="http://www.w3.org/2000/svg">
-  <rect x="1" y="1" width="248" height="348" rx="16" fill="#12131d" stroke="${INK}" stroke-width="2"/>
-  <rect x="9" y="9" width="232" height="332" rx="10" fill="url(#back-g)" stroke="#ffd60a" stroke-width="3"/>
-  <g clip-path="url(#art-clip)" opacity=".12" stroke="#ffd60a" stroke-width="10">${Array.from({ length: 14 }, (_, i) => `<line x1="${i * 36 - 120}" y1="0" x2="${i * 36 + 60}" y2="350"/>`).join('')}</g>
-  <polygon points="125,104 186,148 163,220 87,220 64,148" fill="none" stroke="#ffd60a" stroke-width="3" opacity=".8"/>
+  <path d="M6,8 Q60,3 125,5 T244,7 Q248,90 245,175 T246,342 Q180,347 125,345 T5,343 Q2,260 4,175 T6,8 Z" fill="#e6cb98" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <g clip-path="url(#card-clip)">${rules}</g>
+  <path d="M18,20 Q125,14 232,20 Q236,175 232,330 Q125,336 18,330 Q14,175 18,20 Z" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="7 5" opacity=".7"/>
+  <path d="M66,112 L125,72 L184,112 L162,220 L88,220 Z" fill="#fff8e6" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M70,114 L125,78 L180,114 L159,216 L91,216 Z" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".5"/>
   ${pent}
-  <circle cx="125" cy="168" r="22" fill="#ffd60a" stroke="${INK}" stroke-width="3"/>
-  <text x="125" y="177" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-style="italic" font-size="26" fill="${INK}">5</text>
-  <text x="125" y="282" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-style="italic" font-size="30" fill="#ffd60a" letter-spacing="2">BEŞ DİYAR</text>
+  <circle cx="125" cy="166" r="24" fill="#ffe14d" stroke="${INK}" stroke-width="3"/>
+  <text x="125" y="178" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="32" fill="${INK}">5</text>
+  <path d="M56,272 Q125,262 196,270" stroke="#ffe14d" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/>
+  <text x="125" y="282" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="32" fill="${INK}" transform="rotate(-3 125 280)">Beş Diyar</text>
+  <g stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none" transform="translate(200 300) scale(.55)">
+    <circle cx="0" cy="-34" r="7" fill="${INK}"/><path d="M0,-27 L0,0 M0,-20 L-12,-8 M0,-20 L14,-30 M0,0 L-9,18 M0,0 L9,18 M14,-30 L22,-48"/>
+  </g>
 </svg>`;
 }
 
 function packSVG() {
   let stripes = '';
-  FAMILY_ORDER.forEach((f, i) => { stripes += `<rect x="${30 + i * 38}" y="250" width="38" height="16" fill="${FAMILIES[f].main}"/>`; });
+  FAMILY_ORDER.forEach((f, i) => { stripes += `<rect x="${44 + i * 32}" y="252" width="26" height="12" rx="2" fill="${FAMILIES[f].main}" stroke="${INK}" stroke-width="2" transform="rotate(${(i - 2) * 3} ${57 + i * 32} 258)"/>`; });
   const crimp = (y, dir) => { let d = `M20,${y}`; for (let x = 20; x < 230; x += 10) d += ` L${x + 5},${y + dir * 6} L${x + 10},${y}`; return d; };
   return `<svg class="pack-svg" viewBox="0 0 250 350" xmlns="http://www.w3.org/2000/svg">
-  <rect x="20" y="22" width="210" height="306" fill="url(#pack-g)" stroke="${INK}" stroke-width="3"/>
-  <path d="${crimp(22, -1)} L230,36 L20,36 Z" fill="#ffd60a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="${crimp(328, 1)} L230,314 L20,314 Z" fill="#ffd60a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-  <g opacity=".1" stroke="#fff" stroke-width="12">${Array.from({ length: 10 }, (_, i) => `<line x1="${i * 40 - 100}" y1="34" x2="${i * 40 + 40}" y2="316"/>`).join('')}</g>
-  <polygon points="125,70 176,107 157,167 93,167 74,107" fill="#ffd60a" stroke="${INK}" stroke-width="3"/>
-  <text x="125" y="135" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-style="italic" font-size="46" fill="${INK}">5</text>
-  <text x="125" y="210" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-style="italic" font-size="38" fill="#fff" stroke="${INK}" stroke-width="5" paint-order="stroke" letter-spacing="2">BEŞ DİYAR</text>
-  <text x="125" y="236" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="700" font-size="15" fill="#ffd60a" letter-spacing="3">KARAKTER PAKETİ · 3 KART</text>
-  <g stroke="${INK}" stroke-width="2">${stripes}</g>
-  <path d="M30,34 L60,34 L30,316 Z" fill="#fff" opacity=".07"/>
+  <path d="M20,30 Q125,26 230,30 L232,320 Q125,325 18,320 Z" fill="#d9b98a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <g opacity=".18" stroke="#5a3d17" stroke-width="1.2">${Array.from({ length: 16 }, (_, i) => `<line x1="24" y1="${44 + i * 17}" x2="228" y2="${42 + i * 17}"/>`).join('')}</g>
+  <path d="${crimp(22, -1)} L230,38 L20,38 Z" fill="#c9a571" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="${crimp(328, 1)} L230,312 L20,312 Z" fill="#c9a571" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+  <rect x="58" y="62" width="134" height="120" rx="6" fill="#fff8e6" stroke="${INK}" stroke-width="3" transform="rotate(-3 125 122)"/>
+  <rect x="92" y="54" width="66" height="18" fill="rgba(255,225,77,.75)" transform="rotate(4 125 63)"/>
+  <polygon points="125,82 160,107 147,148 103,148 90,107" fill="#ffe14d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <text x="125" y="135" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="40" fill="${INK}">5</text>
+  <path d="M42,210 Q125,198 210,208" stroke="#ffe14d" stroke-width="26" fill="none" stroke-linecap="round" opacity=".95"/>
+  <text x="125" y="222" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="40" fill="${INK}" transform="rotate(-3 125 215)">Beş Diyar</text>
+  <text x="125" y="244" text-anchor="middle" font-family="'Patrick Hand', cursive" font-size="17" fill="${INK}">karakter paketi · 3 kart</text>
+  ${stripes}
+  <circle cx="198" cy="284" r="18" fill="#ff6b6b" stroke="${INK}" stroke-width="2.6"/>
+  <text x="198" y="291" text-anchor="middle" font-family="Kalam, cursive" font-weight="700" font-size="18" fill="#fff">x3</text>
+  <g stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none" transform="translate(52 300) scale(.6)">
+    <circle cx="0" cy="-34" r="7" fill="${INK}"/><path d="M0,-27 L0,0 M0,-20 L-14,-30 M0,-20 L14,-30 M0,0 L-9,18 M0,0 L9,18"/>
+  </g>
 </svg>`;
 }
 

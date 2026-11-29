@@ -11,6 +11,9 @@
      deste 3'ün altına düşerse atılanlar geri karıştırılır.
    ============================================================ */
 
+const PICK_SECONDS = 60;   // her tur seçim süresi
+const PICK_GRACE = 4;      // ağ gecikmesi toleransı (host'un zorunlu seçimi)
+
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
@@ -60,8 +63,16 @@ class Match {
     this.round++;
     this.phase = 'pick';
     for (const p of this.p) { this.draw(p); p.pick = null; p.ready = false; }
-    [0, 1].forEach(i => this.send(i, { t: 'round', round: this.round, hand: this.p[i].hand.slice(), me: this.pub(i), opp: this.pub(1 - i) }));
+    [0, 1].forEach(i => this.send(i, { t: 'round', round: this.round, hand: this.p[i].hand.slice(), secs: PICK_SECONDS, me: this.pub(i), opp: this.pub(1 - i) }));
+    // süre koruması: istemci kendi sayacında otomatik seçer; gelmezse host seçer
+    clearTimeout(this.pickTimer);
+    const r = this.round;
+    this.pickTimer = setTimeout(() => {
+      if (this.phase !== 'pick' || this.round !== r) return;
+      this.p.forEach((p, i) => { if (p.pick === null) this.pick(i, Math.floor(Math.random() * p.hand.length)); });
+    }, (PICK_SECONDS + PICK_GRACE) * 1000);
   }
+  destroy() { clearTimeout(this.pickTimer); this.phase = 'end'; }
   pick(i, idx) {
     const p = this.p[i];
     if (this.phase !== 'pick' || p.pick !== null || !(idx >= 0 && idx < p.hand.length)) return;
@@ -70,6 +81,7 @@ class Match {
     if (this.p.every(x => x.pick !== null)) this.resolve();
   }
   resolve() {
+    clearTimeout(this.pickTimer);
     this.phase = 'reveal';
     const ids = this.p.map(p => p.hand[p.pick]);
     const d = duel(CARD_BY_ID[ids[0]], CARD_BY_ID[ids[1]]);
@@ -142,10 +154,10 @@ const deckPower = d => d.reduce((a, id) => a + cardPower(CARD_BY_ID[id]), 0);
 const countIn = (d, id) => d.filter(x => x === id).length;
 
 function validDeckList(d, ownedFn) {
-  if (!Array.isArray(d) || d.length !== DECK_SIZE) return `Deste ${Array.isArray(d) ? d.length : 0}/${DECK_SIZE} kart`;
-  if (d.some(id => !CARD_BY_ID[id])) return 'Bilinmeyen kart';
-  if (deckPower(d) > DECK_POWER_CAP) return `Güç sınırı aşıldı (${deckPower(d)}/${DECK_POWER_CAP})`;
-  if (ownedFn) for (const id of new Set(d)) if (countIn(d, id) > ownedFn(id)) return 'Sahip olmadığın kart var';
+  if (!Array.isArray(d) || d.length !== DECK_SIZE) return t('errDeckCount', { n: Array.isArray(d) ? d.length : 0, m: DECK_SIZE });
+  if (d.some(id => !CARD_BY_ID[id])) return t('errUnknown');
+  if (deckPower(d) > DECK_POWER_CAP) return t('errPower', { p: deckPower(d), cap: DECK_POWER_CAP });
+  if (ownedFn) for (const id of new Set(d)) if (countIn(d, id) > ownedFn(id)) return t('errNotOwned');
   return null;
 }
 
