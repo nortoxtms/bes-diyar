@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kart Galerisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  body { background: #0b0d14; color: #fff; font-family: 'Barlow Condensed', sans-serif; margin: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .grid svg { width: 100%; height: auto; display: block; }
+  h2 { margin: 24px 0 8px; letter-spacing: 1px; }
+  .meta { font-size: 13px; opacity: .7; margin-top: 4px; }
+</style>
+</head>
+<body>
+<h1>Kart Galerisi (geliştirici sayfası)</h1>
+<div id="out"></div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script>
+  injectDefs();
+  const out = document.getElementById('out');
+  let html = '';
+  for (const f of FAMILY_ORDER) {
+    const fam = FAMILIES[f];
+    const list = CARDS.filter(c => c.fam === f);
+    const total = list.reduce((a, c) => a + c.atk + c.hp, 0);
+    html += `<h2>${fam.name} · ${fam.region} <span class="meta">(toplam güç ${total})</span></h2><div class="grid">`;
+    for (const c of list) html += `<div>${cardSVG(c)}<div class="meta">${c.id} · ${c.rar} · ${c.role} · ${c.atk}/${c.hp}</div></div>`;
+    html += '</div>';
+  }
+  html += `<h2>Kart arkası & paket</h2><div class="grid"><div>${cardBackSVG()}</div><div>${packSVG()}</div></div>`;
+  out.innerHTML = html;
+</script>
+</body>
+</html>
