@@ -172,13 +172,30 @@ function validDeckList(d, ownedFn) {
   return null;
 }
 
-/* 10 kartı, toplam güç ≤ 50 olacak şekilde en güçlü dizen DP.
-   Eşit güçte daha yüksek rarity tercih edilir. */
+/* Elimizdeki kartlardan tam K tanesini, toplam güç ≤ P olacak şekilde
+   en güçlü seçen DP. Eşit güçte daha yüksek rarity tercih edilir. */
 function autoDeck(coll) {
   const items = [];
   for (const [id, n] of Object.entries(coll)) for (let i = 0; i < n; i++) if (CARD_BY_ID[id]) items.push(id);
   if (items.length < DECK_SIZE) return null;
-  const K = DECK_SIZE, P = DECK_POWER_CAP;
+  return bestPick(items, DECK_SIZE, DECK_POWER_CAP);
+}
+
+/* Oyuncunun seçtiği kartlar kalır; kalan slotlar, kalan güç bütçesiyle
+   koleksiyondaki (destede olmayan kopyalardan) en mantıklı şekilde doldurulur. */
+function fillDeck(coll, deck) {
+  const left = { ...coll };
+  for (const id of deck) left[id] = (left[id] || 0) - 1;
+  const items = [];
+  for (const [id, n] of Object.entries(left)) for (let i = 0; i < n; i++) if (CARD_BY_ID[id]) items.push(id);
+  const K = DECK_SIZE - deck.length, P = DECK_POWER_CAP - deckPower(deck);
+  if (K <= 0) return deck.slice();
+  if (items.length < K || P < K) return null;
+  const add = bestPick(items, K, P);
+  return add ? deck.concat(add) : null;
+}
+
+function bestPick(items, K, P) {
   let dp = Array.from({ length: K + 1 }, () => Array(P + 1).fill(null));
   dp[0][0] = { s: 0, list: [] };
   for (const id of items) {

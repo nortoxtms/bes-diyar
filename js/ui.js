@@ -126,7 +126,9 @@ function setLang(l) {
   LANG = l;
   try { localStorage.setItem(LANG_KEY, l); } catch (_) {}
   document.documentElement.lang = l;
+  document.title = t('brandName');
   for (const k of Object.keys(SVG_CACHE)) delete SVG_CACHE[k];
+  BACK_SVG = null;
   const ovOn = $('#overlay').classList.contains('on');
   const welcome = !!$('.m-welcome'), prof = !!$('[data-form="name"]');
   if (current && current !== 'battle') go(current);
@@ -184,7 +186,7 @@ SCREENS.home = {
     return `${topbar()}
     <section class="hero" style="--fam:${F.main}">
       <div class="hero-glow"></div>
-      <div class="brand"><div class="brand-t">Beş <b>Diyar</b></div><div class="brand-s">${t('brandSub')}</div></div>
+      <div class="brand"><div class="brand-t">${t('brandA')} <b>${t('brandB')}</b></div><div class="brand-s">${t('brandSub')}</div></div>
       <div class="doodle d-brand">${DOODLE_FIGHTER}</div>
       ${list.length ? `<div class="hero-note">${t('heroNote')}</div><div class="hero-arrow">${DOODLE_ARROW}</div>` : ''}
       <div class="rail">
@@ -355,7 +357,7 @@ SCREENS.deck = {
     }).join('');
     return `${topbar()}
     <div class="page">
-      <div class="phead"><h1 class="ptitle">${t('deckTitle')}</h1><div class="phead-btns"><button class="btn btn-sm" data-act="autoDeck"><span>${t('auto')}</span></button><button class="btn btn-sm btn-ghost" data-act="clearDeck"><span>${t('clear')}</span></button></div></div>
+      <div class="phead"><h1 class="ptitle">${t('deckTitle')}</h1><div class="phead-btns"><button class="btn btn-sm" data-act="fillDeck" ${S.deck.length > 0 && S.deck.length < DECK_SIZE ? '' : 'disabled'}><span>${t('fill')}</span></button><button class="btn btn-sm btn-ghost" data-act="autoDeck"><span>${t('auto')}</span></button><button class="btn btn-sm btn-ghost" data-act="clearDeck"><span>${t('clear')}</span></button></div></div>
       <div class="meter ${p > DECK_POWER_CAP ? 'over' : ''}">
         <div class="meter-top"><span>${t('totalPower')} <small>${t('hpPlusAtk')}</small></span><b>${p} / ${DECK_POWER_CAP}</b></div>
         <div class="meter-bar"><i style="width:${pct}%"></i></div>
@@ -1121,7 +1123,7 @@ function profileModal() {
 function onboarding() {
   openModal(`<div class="welcome">
       <div class="langrow center">${langSwitch()}</div>
-      <div class="brand big"><div class="brand-t">Beş <b>Diyar</b></div><div class="brand-s">${t('brandSubShort')}</div></div>
+      <div class="brand big"><div class="brand-t">${t('brandA')} <b>${t('brandB')}</b></div><div class="brand-s">${t('brandSubShort')}</div></div>
       <div class="w-cards">${['f2', 'w1', 's3'].map((id, i) => `<div class="w-c" style="--r:${(i - 1) * 9}deg">${cardHTML(id)}</div>`).join('')}</div>
       <form class="stack" data-form="welcome">
         <label class="lbl">${t('askName')}</label>
@@ -1172,6 +1174,15 @@ const ACTIONS = {
   removeAt: el => { S.deck.splice(+el.dataset.i, 1); persist(); go('deck'); },
   filter: el => { deckFilter = el.dataset.f; go('deck'); },
   autoDeck: () => { const d = autoDeck(S.coll); if (!d) return toast(t('needCards', { n: DECK_SIZE })); S.deck = d; persist(); toast(t('deckReadyToast', { p: deckPower(d), cap: DECK_POWER_CAP }), 'good'); go('deck'); },
+  fillDeck: () => {
+    if (S.deck.length >= DECK_SIZE) return toast(t('fillFull'));
+    const before = S.deck.length;
+    const d = fillDeck(S.coll, S.deck);
+    if (!d) return toast(t('fillFail', { n: DECK_SIZE - before, p: DECK_POWER_CAP - deckPower(S.deck) }), 'bad');
+    S.deck = d; persist();
+    toast(t('fillToast', { n: DECK_SIZE - before, p: deckPower(d), cap: DECK_POWER_CAP }), 'good');
+    go('deck');
+  },
   clearDeck: () => { S.deck = []; persist(); go('deck'); },
   play: playMenu,
   startBot,
@@ -1222,6 +1233,7 @@ document.addEventListener('submit', e => {
 /* ======================= BAŞLAT ======================= */
 function boot() {
   injectDefs();
+  document.title = t('brandName');
   const m = location.hash.match(/join=([A-Za-z0-9]{4})/);
   if (m) { pendingJoin = cleanCode(m[1]); history.replaceState(null, '', location.pathname + location.search); }
   go('home');

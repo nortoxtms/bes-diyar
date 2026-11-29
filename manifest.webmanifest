@@ -1,7 +1,7 @@
 {
-  "name": "Beş Diyar",
-  "short_name": "Beş Diyar",
-  "description": "Stickman kart düellosu",
+  "name": "Five Realms",
+  "short_name": "Five Realms",
+  "description": "Stickman card duel",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -13,6 +13,7 @@ const upperL = s => (LANG === 'tr' ? String(s).toLocaleUpperCase('tr-TR') : Stri
 
 const STR = {
   // genel
+  brandA: ['Five', 'Beş'], brandB: ['Realms', 'Diyar'], brandName: ['Five Realms', 'Beş Diyar'],
   player: ['Player', 'Oyuncu'],
   opponent: ['Opponent', 'Rakip'],
   wl: ['{w}W · {l}L', '{w}G · {l}M'],
@@ -101,7 +102,10 @@ const STR = {
   freePackToast: ['+1 free pack (demo)', '+1 ücretsiz paket (demo)'],
   // deste
   deckTitle: ['DECK', 'DESTE'],
-  auto: ['AUTO', 'OTOMATİK'], clear: ['CLEAR', 'TEMİZLE'],
+  auto: ['AUTO', 'OTOMATİK'], fill: ['FILL', 'DOLDUR'],
+  fillToast: ['Filled {n} slots · power {p}/{cap}', '{n} slot dolduruldu · güç {p}/{cap}'],
+  fillFail: ["Can't fill: only {p} power left for {n} slots. Swap out a strong card.", 'Doldurulamadı: {n} slot için sadece {p} güç kaldı. Güçlü bir kartı çıkar.'],
+  fillFull: ['Deck is already full', 'Deste zaten dolu'], clear: ['CLEAR', 'TEMİZLE'],
   totalPower: ['TOTAL POWER', 'TOPLAM GÜÇ'], hpPlusAtk: ['(health + attack)', '(can + saldırı)'],
   nCards: ['{n}/{m} cards', '{n}/{m} kart'],
   deckReady: ['Deck ready ✓', 'Deste hazır ✓'],

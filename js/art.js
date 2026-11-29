@@ -574,7 +574,7 @@ function cardBackSVG() {
   <circle cx="125" cy="166" r="24" fill="#ffe14d" stroke="${INK}" stroke-width="3"/>
   <text x="125" y="178" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="32" fill="${INK}">5</text>
   <path d="M56,272 Q125,262 196,270" stroke="#ffe14d" stroke-width="22" fill="none" stroke-linecap="round" opacity=".9"/>
-  <text x="125" y="282" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="32" fill="${INK}" transform="rotate(-3 125 280)">Beş Diyar</text>
+  <text x="125" y="282" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="32" fill="${INK}" transform="rotate(-3 125 280)">${t('brandName')}</text>
   <g stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none" transform="translate(200 300) scale(.55)">
     <circle cx="0" cy="-34" r="7" fill="${INK}"/><path d="M0,-27 L0,0 M0,-20 L-12,-8 M0,-20 L14,-30 M0,0 L-9,18 M0,0 L9,18 M14,-30 L22,-48"/>
   </g>
@@ -595,7 +595,7 @@ function packSVG() {
   <polygon points="125,82 160,107 147,148 103,148 90,107" fill="#ffe14d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
   <text x="125" y="135" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="40" fill="${INK}">5</text>
   <path d="M42,210 Q125,198 210,208" stroke="#ffe14d" stroke-width="26" fill="none" stroke-linecap="round" opacity=".95"/>
-  <text x="125" y="222" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="40" fill="${INK}" transform="rotate(-3 125 215)">Beş Diyar</text>
+  <text x="125" y="222" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="${LANG === 'tr' ? 40 : 34}" fill="${INK}" transform="rotate(-3 125 215)">${t('brandName')}</text>
   <text x="125" y="244" text-anchor="middle" font-family="'Patrick Hand', cursive" font-size="17" fill="${INK}">${t('packLabel')}</text>
   ${stripes}
   <circle cx="198" cy="284" r="18" fill="#ff6b6b" stroke="${INK}" stroke-width="2.6"/>
