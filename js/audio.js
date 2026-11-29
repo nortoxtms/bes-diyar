@@ -348,6 +348,8 @@ const Sound = (() => {
       noise(t + 0.66, 0.08, o, { type: 'bandpass', f: 1500, f2: 2800, q: 2, vol: 0.24 });
       tone(t + 0.6, 90, 0.3, o, { vol: 0.45, f2: 40 });
     },
+    coinFlip() { if (!init()) return; const t = ctx.currentTime; tone(t, 2400, 0.05, sfxBus, { type: 'square', vol: 0.08, lp: 7000 }); for (let i = 0; i < 9; i++) tone(t + 0.12 + i * 0.16, 1800 + (i % 2) * 400, 0.03, sfxBus, { type: 'triangle', vol: 0.05 }); },
+    coinLand(good) { if (!init()) return; const t = ctx.currentTime; tone(t, 1500, 0.08, sfxBus, { type: 'square', vol: 0.07, lp: 5000 }); (good ? [72, 76, 79] : [67, 64, 60]).forEach((n, i) => tone(t + 0.1 + i * 0.09, N(n), 0.22, sfxBus, { type: 'triangle', vol: 0.15 })); if (good) tone(t + 0.4, N(84), 0.15, sfxBus, { type: 'sine', vol: 0.1, f2: N(91) }); },
     coin() { if (!init()) return; const t = ctx.currentTime; tone(t, N(88), 0.12, sfxBus, { type: 'square', vol: 0.08, lp: 5000 }); tone(t + 0.08, N(93), 0.3, sfxBus, { type: 'square', vol: 0.08, lp: 5000 }); },
     roundWin() { if (!init()) return; const t = ctx.currentTime; [72, 76, 79, 84].forEach((n, i) => tone(t + i * 0.08, N(n), 0.25, sfxBus, { type: 'triangle', vol: 0.18 })); },
     roundLose() { if (!init()) return; const t = ctx.currentTime; [64, 60, 57].forEach((n, i) => tone(t + i * 0.12, N(n), 0.3, sfxBus, { type: 'sawtooth', vol: 0.1, lp: 1400 })); },

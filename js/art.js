@@ -501,13 +501,15 @@ function stats(card) {
   const num = (x, y, v) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="31" fill="#fff" stroke="${INK}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${v}</text>`;
   return `
   <g class="stat-atk">
-    <g transform="translate(36,312) rotate(-45)">
-      <rect x="-3" y="-38" width="6" height="34" fill="${METAL}" stroke="${INK}" stroke-width="2"/>
-      <rect x="-11" y="-6" width="22" height="5" rx="2" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>
+    <g transform="translate(36,304) rotate(-12) scale(.9)">
+      <!-- geniş ağızlı kılıç: sayı ağzın üstünde -->
+      <polygon points="0,-40 14,-26 14,10 -14,10 -14,-26" fill="url(#blade-g)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="0,-34 6,-27 6,6 -6,6 -6,-27" fill="#fff" opacity=".35"/>
+      <rect x="-24" y="9" width="48" height="8" rx="3" fill="${GOLD}" stroke="${INK}" stroke-width="2.6"/>
+      <rect x="-5" y="17" width="10" height="13" rx="2" fill="#8a5a2b" stroke="${INK}" stroke-width="2.4"/>
+      <circle cx="0" cy="33" r="5" fill="${GOLD}" stroke="${INK}" stroke-width="2.4"/>
+      ${num(0, -2, card.atk)}
     </g>
-    <circle cx="36" cy="312" r="22" fill="url(#atk-g)" stroke="${INK}" stroke-width="3"/>
-    <circle cx="36" cy="312" r="17" fill="none" stroke="#ffe3a0" stroke-width="1.4" opacity=".8"/>
-    ${num(36, 323, card.atk)}
   </g>
   <g class="stat-hp">
     <path d="M214,334 C186,318 186,292 202,290 C208,289 212,292 214,297 C216,292 220,289 226,290 C242,292 242,318 214,334 Z" fill="url(#hp-g)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
@@ -627,6 +629,7 @@ function injectDefs() {
     <radialGradient id="vig" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
     <linearGradient id="parch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbedc9"/><stop offset=".6" stop-color="#ecd29b"/><stop offset="1" stop-color="#d3b075"/></linearGradient>
     <linearGradient id="parch2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e3bb"/><stop offset="1" stop-color="#d9bc84"/></linearGradient>
+    <linearGradient id="blade-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d3de"/><stop offset=".5" stop-color="#f4f7fb"/><stop offset="1" stop-color="#9eabb9"/></linearGradient>
     <linearGradient id="atk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc44d"/><stop offset="1" stop-color="#e0700f"/></linearGradient>
     <linearGradient id="hp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b70"/><stop offset="1" stop-color="#c41d2b"/></linearGradient>
     <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>

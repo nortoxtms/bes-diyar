@@ -7,7 +7,7 @@ Canlı: https://nortoxtms.github.io/bes-diyar/
 - 10 kartlık deste, kartların toplam gücü (can + saldırı) **≤ 50**.
 - Her oyuncunun **5 canı** var. Her tur desteden **3 kart** çekilir, **60 saniye** içinde **1'i şampiyon** seçilir
   (süre dolarsa otomatik seçilir).
-- Şampiyonlar **sırayla** vuruşur (saldırısı yüksek olan önce, eşitse yazı-tura), biri düşene kadar.
+- Maç başında **yazı-tura** (üstünde öpücük gönderen stickman); kazanan 1. turda önce vurur, sonra sıra **her tur değişir**. Tur içinde şampiyonlar biri düşene kadar sırayla vuruşur.
 - Düşen şampiyonun sahibi 1 can kaybeder. Öldüren vuruştaki taşan hasar kadar **altın** kazanılır.
 - Paket = 3 kart. Oranlar: Legendary %0,8 · Epic %9,2 · Rare %15 · Uncommon %42,5 · Common %32,5.
 - Başlangıçta 5 hediye paket; "Ücretsiz paket (demo)" butonu sınırsız paket verir.

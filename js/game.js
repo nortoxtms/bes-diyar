@@ -2,8 +2,8 @@
    BEŞ DİYAR — Oyun motoru (host yetkili)
    - Her oyuncu 10 kartlık desteyle başlar, 5 canı vardır.
    - Her tur desteden 3 kart çekilir, 1'i şampiyon seçilir.
-   - Şampiyonlar biri ölene kadar SIRAYLA birbirine vurur
-     (saldırısı yüksek olan önce; eşitse yazı-tura).
+   - Maç başında yazı-tura: kazanan 1. turda önce vurur, sonra her tur
+     sıra değişir (bir o, bir ben). Tur içinde biri düşene kadar SIRAYLA vurulur.
    - Ölen tarafın sahibi 1 can kaybeder.
    - Öldüren vuruştaki taşan hasar kadar altın kazanılır
      (3 canlıya 6 vurdun → 3 altın).
@@ -19,12 +19,11 @@ function shuffle(a) {
   return a;
 }
 
-/* Sıra sıra vuruş: saldırısı yüksek olan önce vurur, eşitse yazı-tura.
-   Biri düşene kadar devam eder; berabere biten düello olmaz. */
-function duel(a, b, rng = Math.random) {
+/* Sıra sıra vuruş: `firstIdx` (0/1) önce vurur. Biri düşene kadar devam eder. */
+function duel(a, b, firstIdx = 0) {
   let hp = [a.hp, b.hp];
   const atk = [a.atk, b.atk];
-  let turn = atk[0] > atk[1] ? 0 : atk[1] > atk[0] ? 1 : (rng() < 0.5 ? 0 : 1);
+  let turn = firstIdx === 1 ? 1 : 0;
   const first = turn;
   const steps = [];
   let over = 0;
@@ -42,9 +41,10 @@ function duel(a, b, rng = Math.random) {
 }
 
 class Match {
-  constructor(players, send) {
+  constructor(players, send, opts = {}) {
     this.send = send;
-    this.p = players.map(pl => ({ name: pl.name, deck: pl.deck.slice(), pile: [], discard: [], hand: [], lives: START_LIVES, gold: 0, pick: null, ready: false }));
+    const lives = opts.lives || START_LIVES;
+    this.p = players.map(pl => ({ name: pl.name, deck: pl.deck.slice(), pile: [], discard: [], hand: [], lives, gold: 0, pick: null, ready: false }));
     this.round = 0;
     this.phase = 'idle';
     this.winner = null;
@@ -52,7 +52,8 @@ class Match {
   pub(i) { const p = this.p[i]; return { name: p.name, lives: p.lives, gold: p.gold, pile: p.pile.length }; }
   start() {
     for (const p of this.p) { p.pile = shuffle(p.deck.slice()); p.discard = []; }
-    [0, 1].forEach(i => this.send(i, { t: 'start', me: this.pub(i), opp: this.pub(1 - i) }));
+    this.coin = Math.random() < 0.5 ? 0 : 1; // yazı-tura: 1. turda önce vuran
+    [0, 1].forEach(i => this.send(i, { t: 'start', first: this.coin === i ? 'me' : 'opp', me: this.pub(i), opp: this.pub(1 - i) }));
     this.nextRound();
   }
   draw(p) {
@@ -84,7 +85,7 @@ class Match {
     clearTimeout(this.pickTimer);
     this.phase = 'reveal';
     const ids = this.p.map(p => p.hand[p.pick]);
-    const d = duel(CARD_BY_ID[ids[0]], CARD_BY_ID[ids[1]]);
+    const d = duel(CARD_BY_ID[ids[0]], CARD_BY_ID[ids[1]], (this.coin + this.round - 1) % 2); // bir o, bir ben
     this.p.forEach((p, i) => {
       p.gold += d.gold[i];
       p.discard.push(ids[i]);

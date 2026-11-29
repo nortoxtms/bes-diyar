@@ -5,7 +5,7 @@
 /* ---------- kayıt ---------- */
 const SAVE_KEY = 'besdiyar.save.v1';
 function newSave() {
-  return { v: 1, name: '', gold: 0, packs: STARTER_PACKS, coll: {}, deck: [], stats: { w: 0, l: 0, g: 0 }, onboarded: false, opened: 0 };
+  return { v: 1, name: '', gold: 0, packs: STARTER_PACKS, coll: {}, deck: [], stats: { w: 0, l: 0, g: 0 }, onboarded: false, opened: 0, tutorialDone: false };
 }
 /* Güvenli tamsayı: sayı olmayan her şey 0 olur */
 const toInt = (x, lo = 0, hi = 1e9) => (Number.isFinite(+x) ? Math.min(hi, Math.max(lo, Math.floor(+x))) : 0);
@@ -17,6 +17,7 @@ function loadSave() {
     out.name = typeof s.name === 'string' ? s.name.slice(0, 16) : '';
     out.gold = toInt(s.gold); out.packs = toInt(s.packs, 0, 9999); out.opened = toInt(s.opened);
     out.onboarded = !!s.onboarded;
+    out.tutorialDone = s.tutorialDone != null ? !!s.tutorialDone : toInt(s.opened) > 0; // eski oyuncular zorlanmaz
     if (s.stats) out.stats = { w: toInt(s.stats.w), l: toInt(s.stats.l), g: toInt(s.stats.g) };
     if (s.coll && typeof s.coll === 'object') for (const [id, n] of Object.entries(s.coll)) if (CARD_BY_ID[id]) out.coll[id] = toInt(n, 0, 999);
     if (Array.isArray(s.deck)) out.deck = s.deck.filter(id => CARD_BY_ID[id]).slice(0, DECK_SIZE);
@@ -96,6 +97,24 @@ function avatarHTML(cls = '') { return `<div class="av ${cls}"><svg viewBox="0 0
 
 function soundBtn(cls = '') { return `<button class="iconbtn sm snd ${cls}" data-act="toggleSound" aria-label="${t('sound')}">${Sound.muted ? ICON.soundOff : ICON.soundOn}</button>`; }
 const DOODLE_FIGHTER = `<svg viewBox="0 0 60 80"><g fill="none" stroke="#1d1a22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="14" r="8" fill="#1d1a22"/><path d="M26 22 L26 50 M26 30 L12 42 M26 30 L42 22 M26 50 L16 72 M26 50 L38 70"/><path d="M42 22 L54 4" stroke-width="2.6"/><path d="M38 18 L46 26" stroke-width="2.6"/></g><path d="M48 2 l4 -1 M56 8 l3 1" stroke="#d63340" stroke-width="2" stroke-linecap="round"/></svg>`;
+const SWORD_FLY = `<svg viewBox="-28 -46 56 84"><polygon points="0,-40 14,-26 14,10 -14,10 -14,-26" fill="url(#blade-g)" stroke="#16121b" stroke-width="3" stroke-linejoin="round"/><polygon points="0,-34 6,-27 6,6 -6,6 -6,-27" fill="#fff" opacity=".4"/><rect x="-24" y="9" width="48" height="8" rx="3" fill="#ffcf40" stroke="#16121b" stroke-width="2.6"/><rect x="-5" y="17" width="10" height="13" rx="2" fill="#8a5a2b" stroke="#16121b" stroke-width="2.4"/><circle cx="0" cy="33" r="5" fill="#ffcf40" stroke="#16121b" stroke-width="2.4"/></svg>`;
+/* kartın kendi kalbinin birebir kopyası: dövüşte can burada azalır */
+function hpOv(hp) {
+  return `<div class="hp-ov"><svg viewBox="184 286 60 52"><path d="M214,334 C186,318 186,292 202,290 C208,289 212,292 214,297 C216,292 220,289 226,290 C242,292 242,318 214,334 Z" fill="url(#hp-g)" stroke="#16121b" stroke-width="3" stroke-linejoin="round"/><path d="M200,296 C196,298 195,304 197,308" stroke="#ffc2c5" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/><text x="214" y="322" text-anchor="middle" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-weight="800" font-size="31" fill="#fff" stroke="#16121b" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${hp}</text></svg></div>`;
+}
+function setHp(ov, v) { if (!ov) return; ov.querySelector('text').textContent = v; ov.classList.toggle('zero', +v <= 0); }
+/* yazı-tura parasının yüzleri */
+const COIN_KISS = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#ffcf40" stroke="#16121b" stroke-width="5"/><circle cx="60" cy="60" r="46" fill="none" stroke="#b07a0a" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <g fill="none" stroke="#16121b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="52" cy="36" r="9" fill="#16121b"/><path d="M52 45 L52 74 M52 74 L42 94 M52 74 L62 94 M52 53 L40 66 M52 53 L64 44 L66 38"/>
+  </g>
+  <path d="M67 36 q3 -3 5 0" stroke="#d63340" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M80 30 c-3 -4 -9 -1 -5 4 l5 5 l5 -5 c4 -5 -2 -8 -5 -4z" fill="#ff5a64" stroke="#16121b" stroke-width="2"/>
+  <path d="M90 18 c-2 -3 -6 -1 -4 2.5 l4 4 l4 -4 c2 -3.5 -2 -5.5 -4 -2.5z" fill="#ff8fa0" stroke="#16121b" stroke-width="1.6"/>
+</svg>`;
+const COIN_BACK = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#ffcf40" stroke="#16121b" stroke-width="5"/><circle cx="60" cy="60" r="46" fill="none" stroke="#b07a0a" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <polygon points="60,26 92,49 80,86 40,86 28,49" fill="#fff3b0" stroke="#16121b" stroke-width="4" stroke-linejoin="round"/>
+  <text x="60" y="74" text-anchor="middle" font-family="Kalam, cursive" font-weight="700" font-size="34" fill="#16121b">5</text></svg>`;
 const DOODLE_ARROW = `<svg viewBox="0 0 80 50"><path d="M4 8 C 24 4, 48 14, 70 38" fill="none" stroke="#2b59c3" stroke-width="3" stroke-linecap="round"/><path d="M58 38 L71 40 L68 27" fill="none" stroke="#2b59c3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function langBtn() { return `<button class="iconbtn sm lang" data-act="setLang" data-lang="${LANG === 'en' ? 'tr' : 'en'}" aria-label="${t('language')}">${LANG === 'en' ? 'EN' : 'TR'}</button>`; }
 function langSwitch() { return `<span class="langsw"><button class="${LANG === 'en' ? 'on' : ''}" data-act="setLang" data-lang="en">English</button><button class="${LANG === 'tr' ? 'on' : ''}" data-act="setLang" data-lang="tr">Türkçe</button></span>`; }
@@ -559,7 +578,7 @@ function sanitizeMsg(m) {
   const pub = p => ({ name: cleanName(p && p.name), lives: toInt(p && p.lives, 0, START_LIVES), gold: toInt(p && p.gold, 0, 99999), pile: toInt(p && p.pile, 0, DECK_SIZE) });
   const cid = id => (typeof id === 'string' && CARD_BY_ID[id] ? id : null);
   switch (m.t) {
-    case 'start': return { t: 'start', me: pub(m.me), opp: pub(m.opp) };
+    case 'start': return { t: 'start', first: m.first === 'me' ? 'me' : 'opp', me: pub(m.me), opp: pub(m.opp) };
     case 'oppPicked': return { t: 'oppPicked' };
     case 'round': {
       const hand = Array.isArray(m.hand) ? m.hand.map(cid) : [];
@@ -609,6 +628,49 @@ function startBot() {
   match.start();
 }
 
+/* ---------- eğitim maçı ---------- */
+const TUT_DECK = ['f2', 's5', 'f7', 'w7', 's7', 'e7', 'l10', 'w9', 's10', 'e8'];   // toplam güç 49
+const TUT_BOT = ['f9', 'f10', 'l9', 'l10', 'w10', 'w9', 's9', 's10', 'e9', 'e10']; // zayıf antrenman mankeni
+function startTutorial() {
+  closeModal(true);
+  let match;
+  const bot = makeBot(() => match, 1);
+  match = new Match([{ name: S.name, deck: TUT_DECK }, { name: t('dummyName'), deck: TUT_BOT }], (i, m) => (i === 0 ? Battle.onMsg(m) : bot(m)), { lives: 3 });
+  Battle.begin({ mode: 'tutorial', match, pick: i => match.pick(0, i), ready: () => match.ready(0), leave: () => match.destroy(), rematch: () => {} });
+  match.start();
+}
+
+/* Koç Stick: ekranın bir yerini ışıkla gösterip konuşma balonuyla anlatır */
+const DOODLE_COACH = `<svg viewBox="0 0 70 90"><g fill="none" stroke="#1d1a22" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="30" cy="20" r="9" fill="#1d1a22"/><path d="M19 14 Q30 4 41 14 L44 15" stroke-width="4"/><path d="M30 29 L30 58 M30 58 L20 82 M30 58 L40 82 M30 36 L16 48 M30 36 L48 28 L60 22"/>
+  <path d="M38 22 L46 26" stroke-width="2.6"/></g><circle cx="47" cy="26" r="3.4" fill="#ffcf40" stroke="#1d1a22" stroke-width="2"/>
+  <path d="M61 16 l4 -4 M64 22 l5 0 M61 28 l4 4" stroke="#d63340" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const Coach = {
+  res: null, wait: null,
+  show(text, { target = null, wait = 'next' } = {}) {
+    return new Promise(res => {
+      this.clear();
+      const bt = $('.battle');
+      if (!bt) { res(); return; }
+      this.res = res; this.wait = wait;
+      const B = bt.getBoundingClientRect();
+      let spot = '', low = false;
+      const el = target ? (typeof target === 'string' ? $(target) : target) : null;
+      if (el) {
+        const r = el.getBoundingClientRect(), pad = 6;
+        spot = `<div class="spot" style="left:${r.left - B.left - pad}px;top:${r.top - B.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>`;
+        low = r.top + r.height / 2 - B.top > B.height / 2;
+      }
+      const btn = wait === 'next' ? `<button class="btn btn-sm" data-act="coachNext"><span>${t('coachNext')}</span></button>` : `<div class="coach-hint">${t('coachDoIt')}</div>`;
+      bt.insertAdjacentHTML('beforeend', `<div class="coach-ov ${wait === 'next' ? 'block' : 'pass'} ${spot ? '' : 'nospot'}" id="coachOv">${spot}
+        <div class="coach ${low ? 'at-top' : 'at-bottom'}"><div class="coach-man">${DOODLE_COACH}</div><div class="bubble"><b>${t('coachName')}</b><p>${text}</p>${btn}</div></div></div>`);
+      Sound.select();
+    });
+  },
+  done() { const r = this.res; this.res = null; this.wait = null; this.clear(); if (r) r(); },
+  clear() { const o = $('#coachOv'); if (o) o.remove(); },
+};
+
 let wakeLock = null;
 async function keepAwake(on) {
   try {
@@ -655,7 +717,7 @@ const Battle = {
   ctx: null, q: [], busy: false, st: null, gen: 0,
   begin(ctx) {
     this.ctx = ctx; this.q = []; this.busy = false; this.gen++;
-    this.st = { hand: [], sel: null, locked: false, me: null, opp: null, oppName: ctx.mode === 'bot' ? t('botName') : (Online.oppName || t('opponent')), done: false, recorded: false };
+    this.st = { hand: [], sel: null, locked: false, me: null, opp: null, oppName: ctx.mode === 'bot' ? t('botName') : ctx.mode === 'tutorial' ? t('dummyName') : (Online.oppName || t('opponent')), done: false, recorded: false, history: [], maxLives: START_LIVES };
     go('battle');
     keepAwake(true);
   },
@@ -673,13 +735,14 @@ const Battle = {
   alive() { return current === 'battle'; },
   async handle(m) {
     if (!this.alive()) return;
-    if (m.t === 'start') this.onStart(m);
+    if (m.t === 'start') await this.onStart(m);
     else if (m.t === 'round') await this.onRound(m);
     else if (m.t === 'oppPicked') this.onOppPicked(true);
     else if (m.t === 'reveal') { const g = this.gen; await this.onReveal(m); if (this.alive() && g === this.gen) this.ctx.ready(); }
     else if (m.t === 'end') this.onEnd(m);
   },
-  hearts(n) { return Array.from({ length: START_LIVES }, (_, i) => `<i class="h ${i < n ? '' : 'lost'}">${ICON.heart}</i>`).join(''); },
+  tut() { return this.ctx && this.ctx.mode === 'tutorial'; },
+  hearts(n) { return Array.from({ length: this.st.maxLives || START_LIVES }, (_, i) => `<i class="h ${i < n ? '' : 'lost'}">${ICON.heart}</i>`).join(''); },
   setBars(me, opp) {
     this.st.me = me; this.st.opp = opp;
     $('#myHearts').innerHTML = this.hearts(me.lives);
@@ -687,12 +750,17 @@ const Battle = {
     $('#myGold').innerHTML = `${ICON.coin}<span>${toInt(me.gold)}</span>`;
     $('#oppGold').innerHTML = `${ICON.coin}<span>${toInt(opp.gold)}</span>`;
   },
-  onStart(m) {
+  async onStart(m) {
     this.st.oppName = cleanName(m.opp.name);
-    this.st.done = false; this.st.recorded = false;
+    this.st.done = false; this.st.recorded = false; this.st.history = [];
     $('#oppName').textContent = this.st.oppName;
     const eo = $('#endOv'); if (eo) eo.remove();
+    this.st.maxLives = toInt(m.me.lives, 1, START_LIVES) || START_LIVES;
+    this.renderHistory();
     this.setBars(m.me, m.opp);
+    if (this.tut()) await Coach.show(t('tutIntro'));
+    await this.coinFlip(m.first === 'me');
+    if (this.tut()) await Coach.show(t('tutCoin'));
   },
   async onRound(m) {
     Object.assign(this.st, { hand: m.hand, sel: null, locked: false });
@@ -706,8 +774,10 @@ const Battle = {
     this.setStatus(t('pickChamp'), 'pick');
     this.updateLock();
     Sound.pickStart();
-    Timer.start(m.secs || PICK_SECONDS);
+    if (!this.tut()) Timer.start(m.secs || PICK_SECONDS);
+    else { const tn = $('#timerNum'); if (tn) tn.textContent = '∞'; }
     await sleep(300);
+    if (this.tut()) await this.coachRound(toInt(m.round));
   },
   setStatus(t, cls = '') { const el = $('#bStatus'); if (el) { el.className = 'b-status ' + cls; el.innerHTML = t; } },
   updateLock() {
@@ -735,20 +805,103 @@ const Battle = {
     this.st.locked = true;
     const id = this.st.hand[this.st.sel];
     $$('#hand .hcard').forEach((el, k) => { el.classList.add(k === this.st.sel ? 'gone' : 'dim'); });
-    $('#slotMe').innerHTML = `<div class="champ drop">${cardHTML(id)}<div class="live hp"></div><div class="dmgs"></div></div>`;
+    $('#slotMe').innerHTML = `<div class="champ drop">${cardHTML(id)}${hpOv(CARD_BY_ID[id].hp)}<div class="dmgs"></div></div>`;
     this.updateLock();
     Sound.lock();
+    if (Coach.wait === 'lock') Coach.done();
     this.setStatus(`<span class="pulse"></span> ${t('oppPicking', { name: esc(this.st.oppName) })}`);
     this.ctx.pick(this.st.sel);
   },
   onOppPicked(fromMsg) {
     const slot = $('#slotOpp');
     if (!slot.querySelector('.champ')) {
-      slot.innerHTML = `<div class="champ opp drop"><div class="flip"><div class="face back">${backSvg()}</div><div class="face front"></div></div><div class="live hp"></div><div class="dmgs"></div></div>`;
+      slot.innerHTML = `<div class="champ opp drop"><div class="flip"><div class="face back">${backSvg()}</div><div class="face front"></div></div>${hpOv('')}<div class="dmgs"></div></div>`;
       if (fromMsg) Sound.oppLocked();
     }
     const backs = $$('#oppBacks .mback'); if (backs.length) backs[0].classList.add('gone');
     if (!this.st.locked && fromMsg) this.setStatus(t('oppPicked', { name: esc(this.st.oppName) }), 'pick hot');
+  },
+  /* saldıranın kılıcı kartından çıkar, büyür, karşı kartın kalbine saplanır.
+     Darbe anında çözülen bir Promise döner. */
+  strike(atkC, defC) {
+    return new Promise(res => {
+      const bt = $('.battle');
+      if (!bt || !atkC || !defC) return res();
+      const B = bt.getBoundingClientRect(), a = atkC.getBoundingClientRect(), d = defC.getBoundingClientRect();
+      const sx = a.left - B.left + a.width * 36 / 250, sy = a.top - B.top + a.height * 298 / 350;
+      const tx = d.left - B.left + d.width * 214 / 250, ty = d.top - B.top + d.height * 308 / 350;
+      const w = a.width * 0.24, dx = tx - sx, dy = ty - sy;
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      const el = document.createElement('div');
+      el.className = 'fly-sword';
+      el.innerHTML = SWORD_FLY;
+      Object.assign(el.style, { left: sx + 'px', top: sy + 'px', width: w + 'px', height: (w * 84 / 56) + 'px' });
+      bt.appendChild(el);
+      const T = 'translate(-50%,-50%) ';
+      const anim = el.animate([
+        { transform: T + 'rotate(-12deg) scale(1)', opacity: 0.2 },
+        { transform: T + `translate(${-dx * 0.1}px,${-dy * 0.1 - 18}px) rotate(${ang - 55}deg) scale(2.3)`, opacity: 1, offset: 0.38 },
+        { transform: T + `translate(${dx}px,${dy}px) rotate(${ang}deg) scale(1.8)`, opacity: 1, offset: 0.78 },
+        { transform: T + `translate(${dx}px,${dy}px) rotate(${ang + 8}deg) scale(1.5)`, opacity: 0 },
+      ], { duration: 640, easing: 'cubic-bezier(.55,0,.35,1)' });
+      setTimeout(res, 640 * 0.78);
+      anim.onfinish = () => el.remove();
+      setTimeout(() => el.remove(), 1200);
+    });
+  },
+  async coachRound(r) {
+    if (r === 1) {
+      await Coach.show(t('tutLives'), { target: '.b-bar.me' });
+      await Coach.show(t('tutOpp'), { target: '.b-bar.opp' });
+      await Coach.show(t('tutTimer'), { target: '#timer' });
+      await Coach.show(t('tutHand'), { target: '#hand' });
+      await Coach.show(t('tutStats'), { target: '#hand .hcard' });
+      if (!this.st.locked) await Coach.show(t('tutPick'), { target: '#hand', wait: 'lock' });
+    } else if (r === 2) {
+      await Coach.show(t('tutRound2'), { target: '#rhist' });
+      if (!this.st.locked) await Coach.show(t('tutFree'));
+    }
+  },
+  tutorialEnd(win) {
+    S.tutorialDone = true; persist();
+    setTimeout(() => Sound.victory(), 250);
+    $('.battle').insertAdjacentHTML('beforeend', `<div class="end-ov win" id="endOv">
+      <div class="end-burst"></div>
+      <div class="coach-man big">${DOODLE_COACH}</div>
+      <div class="end-t sm">${t('tutDoneTitle')}</div>
+      <div class="end-s">${win ? t('tutDoneWin') : t('tutDoneLose')}</div>
+      <p class="tut-sum">${t('tutDoneText')}</p>
+      <div class="stack"><button class="btn btn-wide" data-act="tutClaim"><span>${t('tutClaim')}</span></button></div>
+    </div>`);
+  },
+  /* maç başı yazı-tura: üstünde öpücük gönderen stickman olan para */
+  async coinFlip(meFirst) {
+    const bt = $('.battle');
+    if (!bt) return;
+    const g = this.gen;
+    bt.insertAdjacentHTML('beforeend', `<div class="coin-ov" id="coinOv">
+      <div class="coin-t">${t('coinTitle')}</div>
+      <div class="coin-stage"><div class="coin ${meFirst ? 'land-kiss' : 'land-back'}">
+        <div class="cface kiss">${COIN_KISS}</div><div class="cface back">${COIN_BACK}</div>
+      </div><div class="coin-shadow"></div></div>
+      <div class="coin-r" id="coinR"></div>
+    </div>`);
+    Sound.coinFlip();
+    await sleep(1700);
+    if (g !== this.gen || !$('#coinR')) return;
+    $('#coinR').innerHTML = meFirst ? t('coinYou') : t('coinOpp', { name: esc(this.st.oppName) });
+    $('#coinR').classList.add('on', meFirst ? 'me' : 'opp');
+    Sound.coinLand(meFirst);
+    await sleep(1500);
+    const ov = $('#coinOv'); if (ov) ov.remove();
+  },
+  renderHistory() {
+    const box = $('#rhist');
+    if (!box) return;
+    const h = this.st.history;
+    box.classList.toggle('empty', !h.length);
+    box.innerHTML = `<span class="rh-h">${t('history')}</span>` + h.slice(-6).reverse().map(r =>
+      `<i class="rh ${r.result}"><b>${r.round}</b>${r.result === 'win' ? '✓' : r.result === 'lose' ? '✗' : '='}<em style="background:${FAMILIES[CARD_BY_ID[r.mine].fam].main}"></em><em style="background:${FAMILIES[CARD_BY_ID[r.theirs].fam].main}"></em></i>`).join('');
   },
   dmg(slotSel, n) {
     const box = $(slotSel + ' .dmgs');
@@ -766,7 +919,7 @@ const Battle = {
     this.onOppPicked(false);
     const mine = CARD_BY_ID[m.mine], theirs = CARD_BY_ID[m.theirs];
     const meSlot = $('#slotMe'), opSlot = $('#slotOpp');
-    if (!meSlot.querySelector('.champ')) meSlot.innerHTML = `<div class="champ">${cardHTML(m.mine)}<div class="live hp"></div><div class="dmgs"></div></div>`;
+    if (!meSlot.querySelector('.champ')) meSlot.innerHTML = `<div class="champ">${cardHTML(m.mine)}${hpOv(CARD_BY_ID[m.mine].hp)}<div class="dmgs"></div></div>`;
     $('#hand').innerHTML = '';
     opSlot.querySelector('.face.front').innerHTML = cardHTML(m.theirs);
     this.setStatus(t('champsOn'), 'hot');
@@ -777,31 +930,33 @@ const Battle = {
     buzz(20);
     await sleep(750);
     if (!ok()) return;
-    const lhMe = meSlot.querySelector('.live'), lhOp = opSlot.querySelector('.live');
-    lhMe.textContent = mine.hp; lhOp.textContent = theirs.hp;
-    lhMe.classList.add('on'); lhOp.classList.add('on');
+    const hpMe = meSlot.querySelector('.hp-ov'), hpOp = opSlot.querySelector('.hp-ov');
+    setHp(hpMe, mine.hp); setHp(hpOp, theirs.hp);
+    hpMe.classList.add('on'); hpOp.classList.add('on');
     const cMe = meSlot.querySelector('.champ'), cOp = opSlot.querySelector('.champ');
     const firstTxt = m.first === 'me' ? t('youFirst') : t('oppFirst', { name: esc(this.st.oppName) });
-    const why = mine.atk === theirs.atk ? t('whyCoin') : t('whyAtk');
-    this.setStatus(`${firstTxt} <small>(${why})</small>`, 'hot');
+    this.setStatus(`${firstTxt} <small>(${t('whyTurn')})</small>`, 'hot');
     await sleep(500);
+    if (this.tut() && toInt(m.round) === 1) { await Coach.show(t('tutFight'), { target: '.arena' }); if (!ok()) return; }
     for (const s of m.steps) {
       if (!ok()) return;
-      const atkC = s.mine ? cMe : cOp, defC = s.mine ? cOp : cMe;
+      const atkC = s.mine ? cMe : cOp, defC = s.mine ? cOp : cMe, defHp = s.mine ? hpOp : hpMe;
       const dmgN = s.mine ? mine.atk : theirs.atk;
-      atkC.classList.add(s.mine ? 'lunge-r' : 'lunge-l');
+      atkC.classList.add('windup');
       Sound.whoosh();
-      await sleep(190);
+      await this.strike(atkC, defC);      // kılıç büyüyüp karşı kalbe saplanır
+      if (!ok()) return;
+      setHp(hpMe, s.me); setHp(hpOp, s.opp);
+      defHp.classList.remove('hit'); void defHp.offsetWidth; defHp.classList.add('hit');
       this.dmg(s.mine ? '#slotOpp' : '#slotMe', dmgN);
-      lhMe.textContent = s.me; lhOp.textContent = s.opp;
-      defC.classList.add('hit', 'shake');
+      defC.classList.add('shake');
       $('.arena').classList.add('impact');
       Sound.hit(dmgN, (s.mine ? mine : theirs).fam);
       buzz(25);
-      await sleep(240);
-      atkC.classList.remove('lunge-r', 'lunge-l'); defC.classList.remove('hit', 'shake');
+      await sleep(260);
+      atkC.classList.remove('windup'); defC.classList.remove('shake');
       $('.arena').classList.remove('impact');
-      await sleep(300);
+      await sleep(280);
     }
     const last = m.steps[m.steps.length - 1];
     if (last.me <= 0) cMe.classList.add('dead');
@@ -816,6 +971,8 @@ const Battle = {
       : `<b>${t('draw')}</b><span>${t('noLifeLost')}</span>`;
     ban.className = 'b-banner on ' + m.result;
     ban.innerHTML = txt;
+    this.st.history.push({ round: toInt(m.round), mine: m.mine, theirs: m.theirs, result: m.result, gain, oppGain });
+    this.renderHistory();
     if (m.result === 'win') { Sound.roundWin(); if (gain) setTimeout(() => Sound.coin(), 350); }
     else if (m.result === 'lose') Sound.roundLose();
     buzz(m.result === 'win' ? [30, 40, 30] : m.result === 'lose' ? [80] : [20]);
@@ -824,6 +981,7 @@ const Battle = {
     if (lostSide) { const hs = $$(lostSide + ' .h.lost'); const h = hs[0]; if (h) { h.classList.add('breaking'); setTimeout(() => Sound.heart(), 200); } }
     await sleep(1500);
     if (!ok()) return;
+    if (this.tut() && toInt(m.round) === 1) { ban.className = 'b-banner'; await Coach.show(t('tutResult'), { target: '#myGold' }); if (!ok()) return; }
     ban.className = 'b-banner';
     $('.battle').classList.remove('fighting');
     if (this.ctx.mode !== 'bot') this.setStatus(`<span class="pulse"></span> ${t('waitingOppShort')}`);
@@ -840,15 +998,16 @@ const Battle = {
     this.st.done = true;
     Timer.stop();
     Sound.stopMusic(0.6);
-    this.record(m.result, m.me.gold);
     keepAwake(false);
     const win = m.result === 'win';
+    if (this.tut()) { this.tutorialEnd(win); return; }
+    this.record(m.result, m.me.gold);
     setTimeout(() => (win ? Sound.victory() : Sound.defeat()), 250);
     $('.battle').insertAdjacentHTML('beforeend', `<div class="end-ov ${win ? 'win' : 'lose'}" id="endOv">
       <div class="end-burst"></div>
       <div class="end-t">${win ? t('victory') : t('defeat')}</div>
       <div class="end-s">${t('endSub', { r: toInt(m.rounds), l: toInt(m.me.lives) })} · <span class="g">${ICON.coin} ${t('plusGold', { n: toInt(m.me.gold) })}</span></div>
-      <div class="end-vs"><span>${esc(S.name)}</span><b>${START_LIVES - toInt(m.opp.lives)} – ${START_LIVES - toInt(m.me.lives)}</b><span>${esc(this.st.oppName)}</span></div>
+      <div class="end-vs"><span>${esc(S.name)}</span><b>${this.st.maxLives - toInt(m.opp.lives)} – ${this.st.maxLives - toInt(m.me.lives)}</b><span>${esc(this.st.oppName)}</span></div>
       <div class="stack">
         <button class="btn btn-wide" data-act="rematch" id="rmBtn"><span>${t('rematch')}</span></button>
         <button class="btn btn-ghost btn-wide" data-act="battleHome"><span>${t('baseBtn')}</span></button>
@@ -872,7 +1031,7 @@ SCREENS.battle = {
   render() {
     return `<div class="battle">
       <div class="b-bar opp">
-        <button class="iconbtn sm" data-act="exitBattle" aria-label="${t('exit')}">${ICON.close}</button>
+        ${Battle.ctx && Battle.ctx.mode === 'tutorial' ? '' : `<button class="iconbtn sm" data-act="exitBattle" aria-label="${t('exit')}">${ICON.close}</button>`}
         ${avatarHTML('opp')}
         <div class="who"><div class="nm" id="oppName">${esc(Battle.st.oppName)}</div><div class="hearts" id="oppHearts"></div></div>
         <div class="opp-backs" id="oppBacks"></div>
@@ -887,6 +1046,7 @@ SCREENS.battle = {
         </div>
         <div class="slot opp" id="slotOpp"><div class="slot-ph"><span>${t('oppLower')}</span></div></div>
         <div class="b-banner" id="bBanner"></div>
+        <button class="rhist empty" id="rhist" data-act="roundHistory"></button>
       </div>
       <div class="b-status" id="bStatus">${t('preparing')}</div>
       <div class="hand" id="hand"></div>
@@ -898,9 +1058,22 @@ SCREENS.battle = {
       </div>
     </div>`;
   },
-  leave() { Battle.gen++; Battle.q = []; Battle.busy = false; Timer.stop(); Sound.stopMusic(0.6); keepAwake(false); },
+  leave() { Coach.done(); Battle.gen++; Battle.q = []; Battle.busy = false; Timer.stop(); Sound.stopMusic(0.6); keepAwake(false); },
 };
 
+function roundHistory() {
+  const h = (Battle.st && Battle.st.history) || [];
+  const rows = h.slice().reverse().map(r => {
+    const a = CARD_BY_ID[r.mine], b = CARD_BY_ID[r.theirs];
+    const res = r.result === 'win' ? t('histWon') : r.result === 'lose' ? t('histLost') : t('draw');
+    const g = r.result === 'win' && r.gain ? ` · +${r.gain} ${t('gold').toLowerCase()}` : '';
+    return `<li class="hrow ${r.result}"><span class="hr-n">${t('round', { n: r.round })}</span><span class="hr-r">${res}${g}</span>
+      <span class="hr-c">${esc(cName(a))} <small>${a.atk}/${a.hp}</small> <i>vs</i> ${esc(cName(b))} <small>${b.atk}/${b.hp}</small></span></li>`;
+  }).join('');
+  openModal(`<button class="mclose" data-act="closeModal">${ICON.close}</button>
+    <div class="sheet-h">${t('histTitle')}</div>
+    ${rows ? `<ul class="hlist">${rows}</ul>` : `<p class="muted">${t('histEmpty')}</p>`}`, { cls: 'sheet' });
+}
 function exitBattle() {
   if (Battle.st && Battle.st.done) { battleHome(); return; }
   openModal(`<div class="sheet-h">${t('exitQ')}</div><p>${t('exitText')}</p>
@@ -981,6 +1154,9 @@ const ACTIONS = {
   selCard: el => Battle.select(+el.dataset.i),
   lock: () => Battle.lock(),
   exitBattle,
+  coachNext: () => Coach.done(),
+  tutClaim: () => { battleHome(); giftModal(); },
+  roundHistory,
   confirmExit: () => { closeModal(true); if (Battle.st && !Battle.st.done) Battle.record('lose', 0); battleHome(); },
   toggleSound: () => { const m = Sound.toggle(); $$('.snd').forEach(b => { b.innerHTML = m ? ICON.soundOff : ICON.soundOn; }); toast(m ? t('soundOff') : t('soundOn')); },
   setLang: el => setLang(el.dataset.lang),
@@ -1007,7 +1183,8 @@ document.addEventListener('submit', e => {
   if (f === 'welcome') {
     const n = cleanName($('#welcomeIn').value);
     if (!$('#welcomeIn').value.trim()) { toast(t('writeName')); return; }
-    S.name = n; S.onboarded = true; persist(); closeModal(true); go('home'); giftModal();
+    S.name = n; S.onboarded = true; persist(); closeModal(true);
+    if (pendingJoin) { go('home'); giftModal(); } else startTutorial();
   } else if (f === 'name') {
     const v = $('#nameIn').value.trim(); if (!v) return toast(t('nameEmpty'));
     S.name = cleanName(v); persist(); closeModal(true); refresh(); toast(t('saved'), 'good');
@@ -1021,6 +1198,7 @@ function boot() {
   if (m) { pendingJoin = cleanCode(m[1]); history.replaceState(null, '', location.pathname + location.search); }
   go('home');
   if (!S.onboarded) { onboarding(); return; }
+  if (!S.tutorialDone && !pendingJoin) { startTutorial(); return; }
   if (pendingJoin) {
     if (!deckIssue()) { const c = pendingJoin; pendingJoin = null; go('join', { code: c }); }
     else toast(t('inviteNeedsDeck'));
