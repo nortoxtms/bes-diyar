@@ -174,10 +174,12 @@ const STR = {
   rejVersion: ['Version mismatch — refresh the page.', 'Sürüm uyuşmuyor, sayfayı yenileyin.'],
   rejDeck: ['Your deck is invalid.', 'Desten geçersiz.'],
   rejFull: ['Room is full.', 'Oda dolu.'],
+  loanDeck: ['Using a starter deck for this match — open your gift packs afterwards!', 'Bu maçta başlangıç destesiyle oynuyorsun; hediye paketlerini maçtan sonra açarsın!'],
+  retry: ['TRY AGAIN', 'TEKRAR DENE'],
   inviteNeedsDeck: ['Get a deck ready first to join the invite (open packs)', 'Davete katılmak için önce desteni hazırla (paket aç)'],
   // ağ hataları
   netNoLib: ['Connection library failed to load. Check your internet.', 'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.'],
-  netTimeout: ['Connection timed out. Are you both online?', 'Bağlantı zaman aşımına uğradı. İkiniz de internette misiniz?'],
+  netTimeout: ["Couldn't connect. Check the code (the room may be closed — the host must keep the room screen open) and make sure you're both online.", 'Bağlanılamadı. Kodu kontrol et (oda kapanmış olabilir, kuran kişi oda ekranında beklemeli) ve ikinizin de internette olduğundan emin ol.'],
   netNoRoom: ['Room not found. Check the code or ask your friend to host again.', 'Oda bulunamadı. Kodu kontrol et ya da arkadaşın odayı yeniden kursun.'],
   netServer: ["Can't reach the connection server. Check your internet.", 'Bağlantı sunucusuna ulaşılamadı. İnterneti kontrol et.'],
   netBrowser: ["This browser doesn't support P2P connections.", 'Bu tarayıcı P2P bağlantıyı desteklemiyor.'],

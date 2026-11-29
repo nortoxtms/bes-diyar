@@ -533,9 +533,11 @@ function doJoin(code) {
       if ($('#joinStatus')) $('#joinStatus').textContent = t('connected');
       conn.on('data', onGuestData);
       conn.on('close', () => Online.peerLeft());
-      conn.send({ t: 'hello', v: NET_PROTO, name: S.name, deck: S.deck });
+      const loan = !!deckIssue();
+      if (loan) toast(t('loanDeck'));
+      conn.send({ t: 'hello', v: NET_PROTO, name: S.name || t('player'), deck: loan ? TUT_DECK : S.deck });
     },
-    onError(msg) { const el = $('#joinStatus'); if (el) el.innerHTML = `<span class="err">${esc(msg)}</span>`; else toast(msg, 'bad'); },
+    onError(msg) { const el = $('#joinStatus'); if (el) el.innerHTML = `<span class="err">${esc(msg)}</span><button class="btn btn-sm" data-act="retryJoin" data-code="${esc(code)}"><span>${t('retry')}</span></button>`; else toast(msg, 'bad'); },
   });
 }
 
@@ -1193,6 +1195,7 @@ const ACTIONS = {
   selCard: el => Battle.select(+el.dataset.i),
   lock: () => Battle.lock(),
   exitBattle,
+  retryJoin: el => doJoin(el.dataset.code),
   coachNext: () => Coach.done(),
   tutClaim: () => { battleHome(); giftModal(); },
   roundHistory,
@@ -1223,7 +1226,7 @@ document.addEventListener('submit', e => {
     const n = cleanName($('#welcomeIn').value);
     if (!$('#welcomeIn').value.trim()) { toast(t('writeName')); return; }
     S.name = n; S.onboarded = true; persist(); closeModal(true);
-    if (pendingJoin) { go('home'); giftModal(); } else startTutorial();
+    if (pendingJoin) { const c = pendingJoin; pendingJoin = null; go('join', { code: c }); } else startTutorial();
   } else if (f === 'name') {
     const v = $('#nameIn').value.trim(); if (!v) return toast(t('nameEmpty'));
     S.name = cleanName(v); persist(); closeModal(true); refresh(); toast(t('saved'), 'good');
@@ -1239,13 +1242,10 @@ function boot() {
   go('home');
   if (!S.onboarded) { onboarding(); return; }
   if (!S.tutorialDone && !pendingJoin) { startTutorial(); return; }
-  if (pendingJoin) {
-    if (!deckIssue()) { const c = pendingJoin; pendingJoin = null; go('join', { code: c }); }
-    else toast(t('inviteNeedsDeck'));
-  }
+  if (pendingJoin) { const c = pendingJoin; pendingJoin = null; go('join', { code: c }); }
 }
 window.addEventListener('hashchange', () => {
   const m = location.hash.match(/join=([A-Za-z0-9]{4})/);
-  if (m && S.onboarded && !deckIssue() && current !== 'battle') { history.replaceState(null, '', location.pathname); go('join', { code: cleanCode(m[1]) }); }
+  if (m && S.onboarded && current !== 'battle') { history.replaceState(null, '', location.pathname); go('join', { code: cleanCode(m[1]) }); }
 });
 boot();
