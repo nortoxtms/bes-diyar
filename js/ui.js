@@ -3,7 +3,10 @@
    ============================================================ */
 
 /* ---------- kayıt ---------- */
-const SAVE_KEY = 'besdiyar.save.v1';
+/* Kayıt anahtarı değişince eski kayıtlar sıfırlanır (herkes baştan başlar).
+   Eski anahtarlar silinir; dil/ses tercihleri ayrı tutulduğu için kalır. */
+const SAVE_KEY = 'besdiyar.save.v2';
+try { localStorage.removeItem('besdiyar.save.v1'); } catch (_) {}
 function newSave() {
   return { v: 1, name: '', gold: 0, packs: STARTER_PACKS, coll: {}, deck: [], stats: { w: 0, l: 0, g: 0 }, onboarded: false, opened: 0, tutorialDone: false };
 }
