@@ -140,7 +140,10 @@ function go(name, params = {}) {
   root.className = 's-' + name;
   root.innerHTML = SCREENS[name].render(params);
   if (SCREENS[name].mount) SCREENS[name].mount(params);
+  if (name !== 'battle') Sound.menuStart();
 }
+/* ilk dokunuşta ses açılınca menüdeysek menü müziğini başlat */
+Sound.onReady = () => { if (current !== 'battle') Sound.menuStart(); };
 function refresh() { if (current && !['battle', 'host', 'join'].includes(current)) go(current); }
 
 /* ======================= ANA ÜS ======================= */
@@ -324,7 +327,7 @@ SCREENS.deck = {
       const n = owned(c.id);
       if (!n) return `<div class="collc locked"><div class="lockface r-${c.rar}"><span>?</span><small>${RARITIES[c.rar].name}</small></div></div>`;
       const inDeck = countIn(S.deck, c.id);
-      return `<button class="collc ${inDeck ? 'indeck' : ''}" data-act="cardInfo" data-id="${c.id}">${cardHTML(c.id)}<span class="cnt">x${n}</span>${inDeck ? `<span class="indeck-b">${t('inDeck')}${inDeck > 1 ? ' x' + inDeck : ''}</span>` : ''}</button>`;
+      return `<button class="collc ${inDeck ? 'indeck' : ''}" data-act="cardInfo" data-id="${c.id}">${cardHTML(c.id)}<span class="cap">${esc(cName(c))}</span><span class="cnt">x${n}</span>${inDeck ? `<span class="indeck-b">${t('inDeck')}${inDeck > 1 ? ' x' + inDeck : ''}</span>` : ''}</button>`;
     }).join('');
     return `${topbar()}
     <div class="page">
@@ -793,7 +796,7 @@ const Battle = {
       lhMe.textContent = s.me; lhOp.textContent = s.opp;
       defC.classList.add('hit', 'shake');
       $('.arena').classList.add('impact');
-      Sound.hit(dmgN);
+      Sound.hit(dmgN, (s.mine ? mine : theirs).fam);
       buzz(25);
       await sleep(240);
       atkC.classList.remove('lunge-r', 'lunge-l'); defC.classList.remove('hit', 'shake');
@@ -803,7 +806,7 @@ const Battle = {
     const last = m.steps[m.steps.length - 1];
     if (last.me <= 0) cMe.classList.add('dead');
     if (last.opp <= 0) cOp.classList.add('dead');
-    Sound.ko();
+    Sound.ko((last.me <= 0 ? mine : theirs).fam);
     await sleep(500);
     if (!ok()) return;
     const ban = $('#bBanner');

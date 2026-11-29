@@ -260,13 +260,15 @@ input { font-family: inherit; -webkit-user-select: text; user-select: text; }
 .fchip { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 12px; font-family: var(--marker); font-weight: 700; font-size: 16px; background: var(--paper2); border: 2px solid var(--ink); border-radius: var(--sk); }
 .fchip .gi path { fill: var(--fc); stroke: var(--fc); }
 .fchip.on { background: color-mix(in srgb, var(--fc) 38%, var(--paper2)); box-shadow: 2px 2px 0 var(--ink); }
-.collgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; margin-top: 8px; }
-.collc { position: relative; aspect-ratio: 5 / 7; transition: transform .1s; }
+.collgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin-top: 8px; }
+.collc { position: relative; min-width: 0; transition: transform .1s; display: flex; flex-direction: column; align-items: stretch; }
+.collc .cap { display: block; margin-top: 3px; font-family: var(--marker); font-weight: 700; font-size: 16px; line-height: 1.1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.collc.locked .lockface { aspect-ratio: 5 / 7; height: auto; }
 .collc:nth-child(3n+1) { rotate: -1deg; } .collc:nth-child(3n) { rotate: 1deg; }
 .collc:active { transform: scale(.96); }
 .collc.indeck::after { content: ''; position: absolute; inset: -5px; border: 3px solid var(--blue); border-radius: 46% 54% 42% 58% / 10% 12% 9% 11%; pointer-events: none; }
-.collc .cnt { position: absolute; top: 2px; right: 2px; background: var(--paper2); border: 2px solid var(--ink); font-family: var(--marker); font-weight: 700; font-size: 14px; padding: 0 6px; border-radius: 50%; }
-.indeck-b { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; background: var(--hl); color: var(--ink); font-family: var(--marker); font-weight: 700; font-size: 13px; padding: 0 8px; white-space: nowrap; border: 2px solid var(--ink); border-radius: var(--sk); rotate: -3deg; z-index: 2; }
+.collc .cnt { position: absolute; top: -9px; right: -6px; z-index: 2; background: var(--paper2); border: 2px solid var(--ink); font-family: var(--marker); font-weight: 700; font-size: 14px; padding: 0 6px; border-radius: 50%; }
+.indeck-b { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; background: var(--hl); color: var(--ink); font-family: var(--marker); font-weight: 700; font-size: 13px; padding: 0 8px; white-space: nowrap; border: 2px solid var(--ink); border-radius: var(--sk); rotate: -3deg; z-index: 2; }
 .collc.locked { opacity: .6; }
 .lockface { height: 100%; border-radius: 10px; border: 2px dashed currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 251, 242, .5); }
 .lockface span { font-family: var(--marker); font-size: 44px; font-weight: 700; }

@@ -476,8 +476,8 @@ function banners(card) {
   const F = FAMILIES[card.fam];
   const name = upperL(cName(card));
   const clan = upperL(cClan(card));
-  const ns = r1(fitSize(name, 19, 168));
-  const cs = r1(fitSize(clan, 10.5, 118, 0.84));
+  const ns = r1(fitSize(name, 25, 176, 0.77));
+  const cs = r1(fitSize(clan, 12.5, 120, 0.84));
   return `
   <g>
     <polygon points="10,27 34,25 34,57 10,59 20,42" fill="#b8924f" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
@@ -486,11 +486,11 @@ function banners(card) {
     <polygon points="28,51 34,57 34,50" fill="#7d5c2c" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
     <polygon points="222,51 216,57 216,50" fill="#7d5c2c" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
     <path d="M36,23 Q125,17 214,23" stroke="#fff6dc" stroke-width="1.6" fill="none" opacity=".8"/>
-    <text x="125" y="${r1(38 + ns * 0.34)}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="${ns}" fill="#3a220e" letter-spacing=".5">${name}</text>
+    <text x="125" y="${r1(34.5 + ns * 0.36)}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="${ns}" fill="#3a220e" letter-spacing=".5">${name}</text>
   </g>
   <g>
     <path d="M54,55 L202,55 L196,66 L202,77 L54,77 L60,66 Z" fill="url(#parch2)" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-    <text x="135" y="${r1(66 + cs * 0.36)}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="${cs}" fill="${F.dark}" letter-spacing="1">${clan}</text>
+    <text x="135" y="${r1(66 + cs * 0.35)}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="${cs}" fill="${F.dark}" letter-spacing="1">${clan}</text>
     <circle cx="62" cy="66" r="12" fill="${F.main}" stroke="${INK}" stroke-width="2.2"/>
     <circle cx="62" cy="66" r="8.5" fill="none" stroke="${F.light}" stroke-width="1.2" opacity=".8"/>
     ${glyph(card.fam, 62, 66, 0.62, '#fff', INK, 1.2)}
@@ -594,7 +594,7 @@ function packSVG() {
   <text x="125" y="135" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="40" fill="${INK}">5</text>
   <path d="M42,210 Q125,198 210,208" stroke="#ffe14d" stroke-width="26" fill="none" stroke-linecap="round" opacity=".95"/>
   <text x="125" y="222" text-anchor="middle" font-family="Kalam, 'Patrick Hand', cursive" font-weight="700" font-size="40" fill="${INK}" transform="rotate(-3 125 215)">Beş Diyar</text>
-  <text x="125" y="244" text-anchor="middle" font-family="'Patrick Hand', cursive" font-size="17" fill="${INK}">karakter paketi · 3 kart</text>
+  <text x="125" y="244" text-anchor="middle" font-family="'Patrick Hand', cursive" font-size="17" fill="${INK}">${t('packLabel')}</text>
   ${stripes}
   <circle cx="198" cy="284" r="18" fill="#ff6b6b" stroke="${INK}" stroke-width="2.6"/>
   <text x="198" y="291" text-anchor="middle" font-family="Kalam, cursive" font-weight="700" font-size="18" fill="#fff">x3</text>

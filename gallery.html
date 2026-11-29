@@ -1,39 +1,56 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kart Galerisi</title>
+<title>Beş Diyar · Gallery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Cinzel:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-  body { background: #0b0d14; color: #fff; font-family: 'Barlow Condensed', sans-serif; margin: 16px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  body { background: #f6efdf; color: #1d1a22; font-family: 'Patrick Hand', cursive; margin: 16px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: 'Kalam', cursive; font-size: 34px; margin: 0; }
+  h2 { font-family: 'Kalam', cursive; margin: 26px 0 8px; font-size: 26px; }
+  h2 small { font-family: 'Patrick Hand', cursive; font-size: 17px; color: #4a4552; }
+  a { color: #2b59c3; font-size: 18px; }
+  .langsw button { font-family: 'Kalam', cursive; font-weight: 700; font-size: 16px; padding: 3px 12px; border: 2px solid #1d1a22; background: #fffbf2; cursor: pointer; }
+  .langsw button.on { background: #ffe14d; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
   .grid svg { width: 100%; height: auto; display: block; }
-  h2 { margin: 24px 0 8px; letter-spacing: 1px; }
-  .meta { font-size: 13px; opacity: .7; margin-top: 4px; }
+  .meta { font-size: 15px; color: #4a4552; margin-top: 4px; }
 </style>
 </head>
 <body>
-<h1>Kart Galerisi (geliştirici sayfası)</h1>
 <div id="out"></div>
-<script src="js/data.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/art.js"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/i18n.js?v=10"></script>
+<script src="js/art.js?v=10"></script>
 <script>
   injectDefs();
-  const out = document.getElementById('out');
-  let html = '';
-  for (const f of FAMILY_ORDER) {
-    const fam = FAMILIES[f];
-    const list = CARDS.filter(c => c.fam === f);
-    const total = list.reduce((a, c) => a + c.atk + c.hp, 0);
-    html += `<h2>${fam.name} · ${fam.region} <span class="meta">(toplam güç ${total})</span></h2><div class="grid">`;
-    for (const c of list) html += `<div>${cardSVG(c)}<div class="meta">${c.id} · ${c.rar} · ${c.role} · ${c.atk}/${c.hp}</div></div>`;
-    html += '</div>';
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function render() {
+    document.documentElement.lang = LANG;
+    let html = `<div class="top"><h1>${t('galleryTitle')}</h1>
+      <span class="langsw"><button data-l="en" class="${LANG === 'en' ? 'on' : ''}">English</button><button data-l="tr" class="${LANG === 'tr' ? 'on' : ''}">Türkçe</button></span></div>
+      <a href="./">${t('backToGame')}</a>`;
+    for (const f of FAMILY_ORDER) {
+      const list = CARDS.filter(c => c.fam === f);
+      const total = list.reduce((a, c) => a + c.atk + c.hp, 0);
+      html += `<h2>${esc(famName(f))} · ${esc(famRegion(f))} <small>(${t('totalPowerLower', { n: total })})</small></h2><div class="grid">`;
+      for (const c of list) html += `<div>${cardSVG(c)}<div class="meta">${RARITIES[c.rar].name} · ${esc(cRole(c))} · ${c.atk}/${c.hp}</div></div>`;
+      html += '</div>';
+    }
+    html += `<h2>${t('backAndPack')}</h2><div class="grid"><div>${cardBackSVG()}</div><div>${packSVG()}</div></div>`;
+    document.getElementById('out').innerHTML = html;
   }
-  html += `<h2>Kart arkası & paket</h2><div class="grid"><div>${cardBackSVG()}</div><div>${packSVG()}</div></div>`;
-  out.innerHTML = html;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-l]');
+    if (!b) return;
+    LANG = b.dataset.l;
+    try { localStorage.setItem(LANG_KEY, LANG); } catch (_) {}
+    render();
+  });
+  render();
 </script>
 </body>
 </html>

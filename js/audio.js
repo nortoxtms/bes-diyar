@@ -37,18 +37,22 @@ const Sound = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     distCurve = new Float32Array(1024);
     for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; distCurve[i] = Math.tanh(x * 4); }
-    // iki müzik kanalı
-    for (const name of ['pick', 'fight']) {
+    // üç müzik kanalı: menü, seçim, dövüş
+    for (const name of ['menu', 'pick', 'fight']) {
       const g = ctx.createGain(); g.gain.value = 0;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; lp.Q.value = 0.8;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = name === 'menu' ? 5200 : 18000; lp.Q.value = 0.8;
       g.connect(lp); lp.connect(musicBus);
       tracks[name] = { name, out: g, lp, on: false, next: 0, step: 0, bar: 0 };
     }
-    tracks.pick.bpm = 124; tracks.fight.bpm = 150;
+    tracks.menu.bpm = 98; tracks.pick.bpm = 124; tracks.fight.bpm = 150;
     document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
     return true;
   }
-  function unlock() { if (init() && ctx.state === 'suspended') ctx.resume(); }
+  function unlock() {
+    if (!init()) return;
+    const p = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+    p.then(() => { if (api.onReady) api.onReady(); }).catch(() => {});
+  }
 
   /* ---------- enstrümanlar ---------- */
   function env(g, t, a, peak, dec, sus = 0.0001) {
@@ -88,6 +92,57 @@ const Sound = (() => {
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.25); g.gain.setValueAtTime(v, t + dur - 0.2); g.gain.linearRampToValueAtTime(0.0001, t + dur);
       o.connect(f); f.connect(g); g.connect(d); o.start(t); o.stop(t + dur + 0.05);
     }
+  }
+
+  /* ---------- MENÜ müziği: tatlı, nostaljik, swing'li (98 BPM, Do majör) ----------
+     Akorlar: Fmaj7 → Em7 → Am7 → G6 (klasik nostaljik iniş)
+     16 ölçülük döngü: 0-3 giriş (davul+akor+bas), 4-11 melodi, 12-15 melodi + parıltı arpej */
+  const MENU_PROG = [
+    { root: 41, chord: [65, 69, 72, 76] }, // Fmaj7
+    { root: 40, chord: [64, 67, 71, 74] }, // Em7
+    { root: 45, chord: [64, 67, 69, 72] }, // Am7
+    { root: 43, chord: [62, 64, 67, 71] }, // G6
+  ];
+  const MENU_MEL = [
+    { 0: 81, 3: 84, 6: 81, 8: 79, 10: 81, 12: 77 },
+    { 0: 79, 3: 76, 6: 79, 8: 83, 10: 81, 12: 79 },
+    { 0: 76, 3: 81, 6: 84, 8: 83, 10: 81, 12: 76 },
+    { 0: 74, 3: 79, 6: 83, 8: 86, 10: 83, 14: 79 },
+  ];
+  function keys(t, notes, dur, d, v) { // Rhodes benzeri: sinüs + üçgen, yumuşak atak
+    for (const n of notes) {
+      tone(t, N(n), dur, d, { type: 'sine', vol: v, a: 0.012 });
+      tone(t, N(n) * 2, dur * 0.6, d, { type: 'triangle', vol: v * 0.25, a: 0.01 });
+    }
+  }
+  function playMenu(tr, s, t) {
+    const d = tr.out, spb = 60 / tr.bpm / 4;
+    const bar = tr.bar % 16, ch = MENU_PROG[tr.bar % 4];
+    const sw = s % 4 === 2 ? spb * 0.22 : 0; // swing
+    // davul: yumuşak boom-bap
+    if (s === 0 || s === 8 || (s === 11 && bar % 2 === 1)) kick(t, d, 0.55);
+    if (s === 4 || s === 12) { noise(t, 0.09, d, { type: 'bandpass', f: 2200, q: 1.4, vol: 0.22 }); tone(t, 330, 0.05, d, { type: 'triangle', vol: 0.08 }); }
+    if (s % 2 === 0) noise(t + sw, 0.035, d, { f: 8000, vol: s % 4 === 0 ? 0.06 : 0.09 });
+    // akorlar: ölçü başı uzun + zıplayan arka vuruşlar
+    if (s === 0) keys(t, ch.chord, spb * 7, d, 0.045);
+    if (s === 6 || s === 10 || s === 14) keys(t + sw, ch.chord.slice(1), spb * 1.2, d, 0.03);
+    // bas
+    if (s === 0) tone(t, N(ch.root), spb * 5, d, { type: 'triangle', vol: 0.34, a: 0.01 });
+    if (s === 7) tone(t, N(ch.root + 12), spb * 1.5, d, { type: 'triangle', vol: 0.22 });
+    if (s === 10) tone(t + sw, N(ch.root + 7), spb * 2.5, d, { type: 'triangle', vol: 0.26 });
+    // melodi (kanca)
+    if (bar >= 4) {
+      const m = MENU_MEL[tr.bar % 4][s];
+      if (m) {
+        tone(t, N(m), spb * 2.2, d, { type: 'square', vol: 0.032, lp: 2600, a: 0.008 });
+        tone(t, N(m - 12), spb * 2.2, d, { type: 'triangle', vol: 0.05, a: 0.008 });
+        if (bar >= 12) tone(t + spb * 3, N(m), spb * 1.5, d, { type: 'triangle', vol: 0.018 }); // yankı
+      }
+    }
+    // parıltı arpej
+    if (bar >= 12 && s % 2 === 1) tone(t, N(ch.chord[(s >> 1) % 4] + 24), spb * 0.9, d, { type: 'sine', vol: 0.022 });
+    // plak cızırtısı
+    if (Math.random() < 0.35) noise(t + Math.random() * spb, 0.004, d, { f: 3000, vol: 0.05 + Math.random() * 0.05 });
   }
 
   /* ---------- SEÇİM müziği ---------- */
@@ -145,7 +200,7 @@ const Sound = (() => {
       if (!tr.on) continue;
       const spb = 60 / tr.bpm / 4;
       while (tr.next < ahead) {
-        (tr.name === 'pick' ? playPick : playFight)(tr, tr.step, tr.next);
+        ({ menu: playMenu, pick: playPick, fight: playFight })[tr.name](tr, tr.step, tr.next);
         tr.next += spb;
         tr.step = (tr.step + 1) % 16;
         if (tr.step === 0) tr.bar++;
@@ -185,10 +240,20 @@ const Sound = (() => {
       if (init()) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.05); }
       return muted;
     },
+    /* menü / oyuna giriş müziği (zaten çalıyorsa dokunmaz) */
+    menuStart() {
+      if (!ctx || ctx.state !== 'running') return;
+      stopTrack('pick', 0.8, true); stopTrack('fight', 0.8);
+      if (tracks.menu.on && tracks.menu.offTimer === null) return;
+      startTrack('menu', 2.0, 0.3);
+      tracks.menu.offTimer = null;
+    },
+    menuStop(fade = 0.9) { if (ctx) stopTrack('menu', fade, true); },
     /* yeni tur: seçim müziği alttan başlar */
     pickStart() {
       if (!init()) return;
       intensity = 0;
+      stopTrack('menu', 1.0, true);
       stopTrack('fight', 1.0);
       tracks.pick.lp.frequency.cancelScheduledValues(ctx.currentTime);
       tracks.pick.lp.frequency.setTargetAtTime(650, ctx.currentTime, 0.2);
@@ -219,14 +284,70 @@ const Sound = (() => {
     oppLocked() { if (!init()) return; tone(ctx.currentTime, 520, 0.08, sfxBus, { type: 'triangle', vol: 0.12 }); },
     flip() { if (!init()) return; noise(ctx.currentTime, 0.18, sfxBus, { type: 'bandpass', f: 1200, f2: 5000, q: 1.5, vol: 0.3 }); },
     whoosh() { if (!init()) return; noise(ctx.currentTime, 0.2, sfxBus, { type: 'bandpass', f: 500, f2: 3500, q: 2.5, vol: 0.45, a: 0.06 }); },
-    hit(dmg = 2) {
+    /* VURUŞ: saldıranın ailesine göre imza ses + ortak "mürekkep darbesi" gövdesi.
+       Hasar büyüdükçe daha dolgun ve sert. */
+    hit(dmg = 2, fam = 'fire') {
       if (!init()) return;
-      const t = ctx.currentTime, k = Math.min(1, 0.5 + dmg * 0.1);
-      tone(t, 140, 0.25, sfxBus, { vol: 0.9 * k, f2: 45 });
-      noise(t, 0.12, sfxBus, { type: 'lowpass', f: 3500, vol: 0.6 * k });
-      tone(t, 90, 0.12, sfxBus, { type: 'sawtooth', vol: 0.2 * k, dist: true, lp: 900 });
+      const t = ctx.currentTime, k = Math.min(1, 0.45 + dmg * 0.11), o = sfxBus;
+      // ortak gövde: kısa basınç dalgası + kâğıt "şlap"ı
+      tone(t, 120 + dmg * 6, 0.18, o, { vol: 0.75 * k, f2: 42 });
+      noise(t, 0.05, o, { type: 'bandpass', f: 1800, q: 0.9, vol: 0.45 * k });
+      if (fam === 'fire') {
+        // alev patlaması: aşağı inen gürültü + çatırtılar
+        noise(t, 0.35, o, { type: 'lowpass', f: 4200, f2: 500, vol: 0.5 * k, a: 0.01 });
+        for (let i = 0; i < 7; i++) noise(t + 0.03 + Math.random() * 0.3, 0.006, o, { f: 2500 + Math.random() * 4000, vol: 0.35 * k });
+        tone(t, 220, 0.22, o, { type: 'sawtooth', vol: 0.12 * k, f2: 70, dist: true, lp: 1600 });
+      } else if (fam === 'lightning') {
+        // zap: kare dalga basamaklı iniş + cızırtılı elektrik
+        for (let i = 0; i < 6; i++) tone(t + i * 0.018, 1800 / (i + 1) + Math.random() * 120, 0.03, o, { type: 'square', vol: 0.12 * k, lp: 6000 });
+        tone(t, 2400, 0.16, o, { type: 'sawtooth', vol: 0.09 * k, f2: 120, dist: true });
+        noise(t, 0.12, o, { type: 'highpass', f: 5000, vol: 0.35 * k });
+      } else if (fam === 'wind') {
+        // havayı yaran kesik + ıslık
+        noise(t - 0.02, 0.16, o, { type: 'bandpass', f: 900, f2: 7000, q: 4, vol: 0.55 * k, a: 0.03 });
+        tone(t, 1400, 0.22, o, { type: 'sine', vol: 0.07 * k, f2: 2600 });
+        noise(t + 0.05, 0.09, o, { type: 'highpass', f: 6000, vol: 0.25 * k });
+      } else if (fam === 'water') {
+        // şapırtı + baloncuk "plop"ları
+        noise(t, 0.22, o, { type: 'lowpass', f: 2600, f2: 400, vol: 0.55 * k });
+        for (let i = 0; i < 4; i++) tone(t + 0.04 + i * 0.045, 300 + Math.random() * 300, 0.06, o, { type: 'sine', vol: 0.16 * k, f2: 900 + Math.random() * 500 });
+      } else {
+        // toprak: ağır gümleme + çakıl çıtırtısı
+        tone(t, 70, 0.35, o, { vol: 0.9 * k, f2: 32 });
+        for (let i = 0; i < 6; i++) noise(t + 0.02 + Math.random() * 0.2, 0.025, o, { type: 'bandpass', f: 700 + Math.random() * 2200, q: 3, vol: 0.4 * k });
+      }
     },
-    ko() { if (!init()) return; const t = ctx.currentTime; tone(t, 300, 0.7, sfxBus, { type: 'sawtooth', vol: 0.2, f2: 60, lp: 1500 }); noise(t, 0.6, sfxBus, { type: 'lowpass', f: 1800, f2: 200, vol: 0.4 }); tone(t, 55, 0.6, sfxBus, { vol: 0.8, f2: 30 }); },
+    /* ÖLÜM: düşen kartın ailesine göre "son nefes" + mürekkep karalama sonu */
+    ko(fam = 'fire') {
+      if (!init()) return;
+      const t = ctx.currentTime, o = sfxBus;
+      if (fam === 'fire') {
+        // sönüş: fısss + son kıvılcımlar
+        noise(t, 0.9, o, { type: 'bandpass', f: 5000, f2: 600, q: 1.2, vol: 0.35, a: 0.02 });
+        for (let i = 0; i < 5; i++) noise(t + 0.1 + i * 0.12, 0.008, o, { f: 3000, vol: 0.3 - i * 0.05 });
+        tone(t, 180, 0.7, o, { type: 'triangle', vol: 0.12, f2: 50 });
+      } else if (fam === 'lightning') {
+        // kısa devre: kekeleyen zap'ler, giderek seyreliyor
+        [0, 0.07, 0.12, 0.22, 0.29, 0.45].forEach((d, i) => tone(t + d, 900 - i * 120, 0.04, o, { type: 'square', vol: 0.14 - i * 0.015, lp: 5000, dist: true }));
+        tone(t + 0.5, 60, 0.4, o, { type: 'sawtooth', vol: 0.12, f2: 30, lp: 400 });
+      } else if (fam === 'wind') {
+        // dağılıp gitme: yükselen, incelen hava
+        noise(t, 1.0, o, { type: 'bandpass', f: 400, f2: 9000, q: 6, vol: 0.3, a: 0.2 });
+        tone(t, 700, 0.9, o, { type: 'sine', vol: 0.06, f2: 2200 });
+      } else if (fam === 'water') {
+        // batış: lık lık lık
+        [0, 0.12, 0.22, 0.34, 0.5].forEach((d, i) => tone(t + d, 500 - i * 60, 0.09, o, { type: 'sine', vol: 0.16, f2: 180 }));
+        noise(t, 0.5, o, { type: 'lowpass', f: 1200, f2: 200, vol: 0.3 });
+      } else {
+        // ufalanma: taşlar dökülüyor
+        for (let i = 0; i < 12; i++) noise(t + i * 0.05 + Math.random() * 0.04, 0.03, o, { type: 'bandpass', f: 400 + Math.random() * 1800, q: 4, vol: 0.4 - i * 0.025 });
+        tone(t, 55, 0.7, o, { vol: 0.7, f2: 28 });
+      }
+      // ortak son: kâğıda karalanan mürekkep çizgisi (iki hızlı sürtünme) + yere düşüş
+      noise(t + 0.55, 0.09, o, { type: 'bandpass', f: 2600, f2: 1400, q: 2, vol: 0.28 });
+      noise(t + 0.66, 0.08, o, { type: 'bandpass', f: 1500, f2: 2800, q: 2, vol: 0.24 });
+      tone(t + 0.6, 90, 0.3, o, { vol: 0.45, f2: 40 });
+    },
     coin() { if (!init()) return; const t = ctx.currentTime; tone(t, N(88), 0.12, sfxBus, { type: 'square', vol: 0.08, lp: 5000 }); tone(t + 0.08, N(93), 0.3, sfxBus, { type: 'square', vol: 0.08, lp: 5000 }); },
     roundWin() { if (!init()) return; const t = ctx.currentTime; [72, 76, 79, 84].forEach((n, i) => tone(t + i * 0.08, N(n), 0.25, sfxBus, { type: 'triangle', vol: 0.18 })); },
     roundLose() { if (!init()) return; const t = ctx.currentTime; [64, 60, 57].forEach((n, i) => tone(t + i * 0.12, N(n), 0.3, sfxBus, { type: 'sawtooth', vol: 0.1, lp: 1400 })); },
