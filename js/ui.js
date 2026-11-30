@@ -184,18 +184,23 @@ SCREENS.home = {
     const issue = deckIssue();
     const p = deckPower(S.deck);
     return `${topbar()}
-    <section class="hero" style="--fam:${F.main}">
-      <div class="hero-glow"></div>
-      <div class="brand"><div class="brand-t">${t('brandA')} <b>${t('brandB')}</b></div><div class="brand-s">${t('brandSub')}</div></div>
-      <div class="doodle d-brand">${DOODLE_FIGHTER}</div>
-      ${list.length ? `<div class="hero-note">${t('heroNote')}</div><div class="hero-arrow">${DOODLE_ARROW}</div>` : ''}
-      <div class="rail">
+    <section class="home" style="--fam:${F.main}">
+      <div class="brandrow">
+        <div class="brand"><div class="brand-t">${t('brandA')} <b>${t('brandB')}</b></div><div class="brand-s">${t('brandSub')}</div></div>
+        <div class="doodle d-brand">${DOODLE_FIGHTER}</div>
+      </div>
+      <div class="showcase">
+        <div class="hero-glow"></div>
+        <button class="hero-card ${list.length ? '' : 'locked'}" data-act="cycleHero" aria-label="${t('featured')}"><i class="tape t1"></i><i class="tape t2"></i>${cardHTML(feat.id)}</button>
+      </div>
+      <div class="hero-cap">${list.length
+        ? `<span class="hc-note">★ ${t('heroNote')} <em>${t('tapNextCard')}</em></span><span class="hc-role">${esc(cRole(feat))} · ${famLabel(feat.fam)}</span>`
+        : `<span class="hc-note">${t('emptyColl')}</span><span class="hc-role">${t('openGifts')}</span>`}</div>
+      <div class="notes">
         <button class="rail-btn hot" data-act="demoPack"><span>${t('railFree')}</span><em>${t('railFreeSub')}</em></button>
         <button class="rail-btn" data-act="nav" data-to="quests"><span>${t('railQuest')}</span><em>${t('railQuestSub')}</em></button>
         <button class="rail-btn" data-act="howto"><span>${t('railHow')}</span><em>${t('railHowSub')}</em></button>
       </div>
-      <button class="hero-card ${list.length ? '' : 'locked'}" data-act="cycleHero" aria-label="${t('featured')}"><i class="tape t1"></i><i class="tape t2"></i>${cardHTML(feat.id)}</button>
-      <div class="hero-cap">${list.length ? `<b>${esc(upperL(cName(feat)))}</b><span>${esc(cRole(feat))} · ${famLabel(feat.fam)}</span>` : `<b>${t('emptyColl')}</b><span>${t('openGifts')}</span>`}</div>
     </section>
     <section class="playzone">
       <button class="deckline ${issue ? 'bad' : ''}" data-act="nav" data-to="deck">
@@ -794,6 +799,9 @@ const Battle = {
     this.st.meFirst = meFirst;
     const ib = $('#initBadge');
     if (ib) { ib.className = 'init-b ' + (meFirst ? 'me' : 'opp'); ib.textContent = meFirst ? t('initMe') : t('initOpp'); }
+    const mf = $('#myFirst'), of = $('#oppFirst');
+    if (mf) mf.textContent = meFirst ? t('ftag') : '';
+    if (of) of.textContent = meFirst ? '' : t('ftag');
     this.setStatus(`${t('pickChamp')} <small>${meFirst ? t('pickFirstMe') : t('pickFirstOpp')}</small>`, 'pick');
     this.updateLock();
     Sound.pickStart();
@@ -880,7 +888,7 @@ const Battle = {
       await Coach.show(t('tutHand'), { target: '#hand' });
       await Coach.show(t('tutStats'), { target: '#hand .hcard' });
       await Coach.show(t('tutElement') + `<span class="elem-cycle sm">${elemCycleHTML()}</span>`);
-      await Coach.show(t(this.st.meFirst ? 'tutInitMe' : 'tutInitOpp'), { target: '#initBadge' });
+      await Coach.show(t(this.st.meFirst ? 'tutInitMe' : 'tutInitOpp'), { target: this.st.meFirst ? '#myFirst' : '#oppFirst' });
       if (!this.st.locked) await Coach.show(t('tutPick'), { target: '#hand', wait: 'lock' });
     } else if (r === 2) {
       await Coach.show(t('tutRound2'), { target: '#rhist' });
@@ -925,7 +933,7 @@ const Battle = {
     if (!box) return;
     const h = this.st.history;
     box.classList.toggle('empty', !h.length);
-    box.innerHTML = `<span class="rh-h">${t('history')}</span>` + h.slice(-6).reverse().map(r =>
+    box.innerHTML = `<span class="rh-h">${t('history')}</span>` + h.slice(-5).reverse().map(r =>
       `<i class="rh ${r.result}"><b>${r.round}</b>${r.result === 'win' ? '✓' : r.result === 'lose' ? '✗' : '='}<em style="background:${FAMILIES[CARD_BY_ID[r.mine].fam].main}"></em><em style="background:${FAMILIES[CARD_BY_ID[r.theirs].fam].main}"></em></i>`).join('');
   },
   dmg(slotSel, n) {
@@ -945,7 +953,7 @@ const Battle = {
     const mine = CARD_BY_ID[m.mine], theirs = CARD_BY_ID[m.theirs];
     const meSlot = $('#slotMe'), opSlot = $('#slotOpp');
     if (!meSlot.querySelector('.champ')) meSlot.innerHTML = `<div class="champ">${cardHTML(m.mine)}${hpOv(CARD_BY_ID[m.mine].hp)}<div class="dmgs"></div></div>`;
-    $('#hand').innerHTML = '';
+    $$('#hand .hcard').forEach(el => { if (!el.classList.contains('gone')) el.classList.add('dim'); el.classList.remove('sel'); });
     opSlot.querySelector('.face.front').innerHTML = cardHTML(m.theirs);
     this.setStatus(t('champsOn'), 'hot');
     $('.battle').classList.add('fighting');
@@ -1069,6 +1077,7 @@ SCREENS.battle = {
         ${avatarHTML('opp')}
         <div class="who"><div class="nm" id="oppName">${esc(Battle.st.oppName)}</div><div class="hearts" id="oppHearts"></div></div>
         <div class="opp-backs" id="oppBacks"></div>
+        <span class="ftag" id="oppFirst"></span>
         <div class="gpill" id="oppGold"></div>
         ${soundBtn()}
       </div>
@@ -1087,6 +1096,7 @@ SCREENS.battle = {
       <div class="b-bar me">
         ${avatarHTML('me')}
         <div class="who"><div class="nm">${esc(S.name)}</div><div class="hearts" id="myHearts"></div><div class="pile" id="pileInfo"></div></div>
+        <span class="ftag" id="myFirst"></span>
         <div class="gpill" id="myGold"></div>
         <button class="btn btn-lock" id="lockBtn" data-act="lock" disabled><span>${t('fight')}</span></button>
       </div>

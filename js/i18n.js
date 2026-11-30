@@ -30,7 +30,8 @@ const STR = {
   // ana üs
   brandSub: ['stickman card duel · season 0', 'stickman kart düellosu · sezon 0'],
   brandSubShort: ['stickman card duel', 'stickman kart düellosu'],
-  heroNote: ['your strongest card!', 'en güçlü kartın!'],
+  heroNote: ['your strongest card', 'en güçlü kartın'],
+  tapNextCard: ['· tap for next', '· sıradaki için dokun'],
   railFree: ['FREE PACK', 'ÜCRETSİZ PAKET'], railFreeSub: ['DEMO', 'DEMO'],
   railQuest: ['DAILY QUEST', 'GÜNLÜK GÖREV'], railQuestSub: ['soon', 'yakında'],
   railHow: ['HOW TO PLAY', 'NASIL OYNANIR'], railHowSub: ['rules', 'kurallar'],
@@ -45,6 +46,7 @@ const STR = {
   openPack: ['OPEN PACK', 'PAKETİ AÇ'],
   getFree: ['GET FREE PACK · DEMO', 'ÜCRETSİZ PAKET AL · DEMO'],
   history: ['History', 'Geçmiş'],
+  ftag: ['⚔ 1st', '⚔ önce'],
   initMe: ['⚔ you first', '⚔ önce sen'], initOpp: ['⚔ opponent first', '⚔ önce rakip'],
   pickFirstMe: ['· you strike first this round', '· bu tur önce sen vuruyorsun'],
   pickFirstOpp: ['· opponent strikes first this round', '· bu tur önce rakip vuruyor'],
