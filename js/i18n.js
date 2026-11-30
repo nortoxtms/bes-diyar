@@ -176,6 +176,9 @@ const STR = {
   rejFull: ['Room is full.', 'Oda dolu.'],
   loanDeck: ['Using a starter deck for this match — open your gift packs afterwards!', 'Bu maçta başlangıç destesiyle oynuyorsun; hediye paketlerini maçtan sonra açarsın!'],
   retry: ['TRY AGAIN', 'TEKRAR DENE'],
+  hostReconnecting: ['Connection dropped — reopening the room with the same code…', 'Bağlantı koptu, oda aynı kodla yeniden açılıyor…'],
+  searchingRoom: ['Looking for room {code}… (try {n}/{m})', '{code} odası aranıyor… (deneme {n}/{m})'],
+  keepOpen: ['Keep this screen open until your friend joins — the screen will stay awake.', 'Arkadaşın bağlanana kadar bu ekranı açık tut; ekran kararmaz.'],
   inviteNeedsDeck: ['Get a deck ready first to join the invite (open packs)', 'Davete katılmak için önce desteni hazırla (paket aç)'],
   // ağ hataları
   netNoLib: ['Connection library failed to load. Check your internet.', 'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.'],

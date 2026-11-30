@@ -471,6 +471,7 @@ SCREENS.host = {
       <div class="qrbox" id="qrbox"><div class="spinner"></div></div>
       <div class="roomcode" id="roomcode">····</div>
       <div class="status" id="roomStatus">${t('opening')}</div>
+      <p class="keepopen">${t('keepOpen')}</p>
       <div class="panel small">
         <div class="panel-h">${t('howConnect')}</div>
         <ol class="steps"><li>${t('step1')}</li><li>${t('step2')}</li><li>${t('step3')}</li></ol>
@@ -497,10 +498,16 @@ SCREENS.host = {
         conn.on('close', () => Online.peerLeft());
         conn.send({ t: 'hello', v: NET_PROTO, name: S.name, deck: S.deck });
       },
-      onError(msg) { const el = $('#roomStatus'); if (el) el.innerHTML = `<span class="err">${esc(msg)}</span>`; },
+      onStatus(st) {
+        const el = $('#roomStatus');
+        if (!el) return;
+        el.innerHTML = st === 'reconnecting' ? `<span class="pulse warn"></span> ${t('hostReconnecting')}` : `<span class="pulse"></span> ${t('waitingOpp')}`;
+      },
+      onError(msg) { const el = $('#roomStatus'); if (el) el.innerHTML = `<span class="err">${esc(msg)}</span><button class="btn btn-sm" data-act="hostRoom"><span>${t('retry')}</span></button>`; },
     });
+    keepAwake(true);
   },
-  leave(next) { if (next !== 'battle') Net.close(); },
+  leave(next) { if (next !== 'battle') { Net.close(); keepAwake(false); } },
 };
 
 SCREENS.join = {
@@ -529,6 +536,7 @@ function doJoin(code) {
   const st = $('#joinStatus');
   if (st) st.innerHTML = `<span class="pulse"></span> ${t('connectingTo', { code })}`;
   Net.join(code, {
+    onStatus(n, m) { const el = $('#joinStatus'); if (el) el.innerHTML = `<span class="pulse"></span> ${t('searchingRoom', { code, n, m })}`; },
     onConn(conn) {
       if ($('#joinStatus')) $('#joinStatus').textContent = t('connected');
       conn.on('data', onGuestData);
@@ -576,7 +584,7 @@ function startHostMatch() {
     (i, msg) => (i === 0 ? Battle.onMsg(msg) : Net.send({ t: 'm', m: msg })));
   if (Online.match) Online.match.destroy();
   Online.match = match;
-  if (current !== 'battle') Battle.begin({ mode: 'host', pick: i => match.pick(0, i), ready: () => match.ready(0), leave: () => { Net.send({ t: 'bye' }); setTimeout(() => Net.close(), 200); }, rematch: () => { Online.wantMe = true; Net.send({ t: 'rematch' }); maybeRematch(); } });
+  if (current !== 'battle') Battle.begin({ mode: 'host', pick: i => match.pick(0, i), ready: () => match.ready(0), leave: () => { Net.send({ t: 'bye' }); const s0 = Net.session; setTimeout(() => { if (Net.session === s0) Net.close(); }, 200); }, rematch: () => { Online.wantMe = true; Net.send({ t: 'rematch' }); maybeRematch(); } });
   else Battle.ctx = { ...Battle.ctx, pick: i => match.pick(0, i), ready: () => match.ready(0) };
   match.start();
 }
@@ -619,7 +627,7 @@ function onGuestData(d) {
   else if (d.t === 'hello') { Online.oppName = cleanName(d.name); }
   else if (d.t === 'm' && d.m) {
     if (d.m.t === 'start' && current !== 'battle') {
-      Battle.begin({ mode: 'guest', pick: i => Net.send({ t: 'pick', i }), ready: () => Net.send({ t: 'ready' }), leave: () => { Net.send({ t: 'bye' }); setTimeout(() => Net.close(), 200); }, rematch: () => Net.send({ t: 'rematch' }) });
+      Battle.begin({ mode: 'guest', pick: i => Net.send({ t: 'pick', i }), ready: () => Net.send({ t: 'ready' }), leave: () => { Net.send({ t: 'bye' }); const s0 = Net.session; setTimeout(() => { if (Net.session === s0) Net.close(); }, 200); }, rematch: () => Net.send({ t: 'rematch' }) });
     }
     Battle.onMsg(d.m);
   } else if (d.t === 'rematch') Battle.oppWantsRematch();
