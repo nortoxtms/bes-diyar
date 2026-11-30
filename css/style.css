@@ -681,3 +681,19 @@ input { font-family: inherit; -webkit-user-select: text; user-select: text; }
   .notes .rail-btn em { display: none; }
   .home .brand-s { display: none; }
 }
+
+
+/* ============================================================
+   OKUL DEFTERİ — buruşuk kâğıt, spiral delikleri, kalem karalamaları
+   ============================================================ */
+#screen { z-index: 1; }
+#doodles { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  /* sol kenarda spiral delikleri: masanın rengi görünür */
+  background: radial-gradient(circle at 7px 20px, #b4a88d 0 4.2px, rgba(29, 26, 34, .28) 4.8px, rgba(29, 26, 34, .08) 6px, transparent 6.6px) 0 0 / 14px 46px repeat-y; }
+#doodles svg { display: block; }
+#paperfx { position: absolute; inset: 0; z-index: 90; pointer-events: none; mix-blend-mode: multiply; opacity: .85;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='900' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007 .01' numOctaves='5' seed='11'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='4'%3E%3CfeDistantLight azimuth='225' elevation='62'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.12' intercept='.02'/%3E%3CfeFuncG type='linear' slope='1.12' intercept='.02'/%3E%3CfeFuncB type='linear' slope='1.1' intercept='.02'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); }
+/* paket açma gece ekranında doku daha hafif */
+#overlay.on ~ #paperfx { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { #paperfx { opacity: .4; } }

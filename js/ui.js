@@ -164,9 +164,12 @@ function go(name, params = {}) {
   root.className = 's-' + name;
   root.innerHTML = SCREENS[name].render(params);
   if (SCREENS[name].mount) SCREENS[name].mount(params);
+  renderDoodles(name);
   if (name !== 'battle') Sound.menuStart();
 }
 /* ilk dokunuşta ses açılınca menüdeysek menü müziğini başlat */
+let doodleT = null;
+window.addEventListener('resize', () => { clearTimeout(doodleT); doodleT = setTimeout(() => { if (current) renderDoodles(current); }, 200); });
 Sound.onReady = () => { if (current !== 'battle') Sound.menuStart(); };
 function refresh() { if (current && !['battle', 'host', 'join'].includes(current)) go(current); }
 
